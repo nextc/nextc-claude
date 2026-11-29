@@ -29,7 +29,7 @@ Restate the task as observable checks ("invalid input is rejected with a message
 
 Monorepo: run per package that the diff touches (`git diff --name-only`), not the whole tree.
 
-On a failure: stop, report the first real error with its output, and suggest `build-error-resolver`; do not retry without a diagnosis.
+On a failure: stop, report the first real error with its output, and either fix it directly with a minimal diff and re-run the failed check, or report it; do not retry without a diagnosis.
 
 ## 3. Changed-code scan
 

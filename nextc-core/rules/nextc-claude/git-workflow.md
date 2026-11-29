@@ -14,7 +14,7 @@ Commit only when the user asks, stay on the branch the user is on, and make each
 ## Before committing
 
 - Wait until background work you started that writes repo files (agents, formatters, codegen, builds) has finished, so the commit is not a partial snapshot.
-- If the project keeps a `CHANGELOG.md` or docs that this change makes stale, bring them up to date first. Update the changelog inline following the `doc-keeper` agent's changelog rules; that needs no extra approval.
+- If the project keeps a `CHANGELOG.md` or docs that this change makes stale, bring them up to date first. Update the changelog inline following `~/.claude/nextc-claude-references/changelog.md`; that needs no extra approval.
 
 ## Messages
 
@@ -36,4 +36,4 @@ Base the PR summary on the whole branch (`git diff <base>...HEAD` and its full c
 
 ## Logs
 
-`CHANGELOG.md` rules live in the `doc-keeper` agent definition. `docs/buildlog.md` belongs to the `flutter-builder` and `unity-builder` agents.
+`CHANGELOG.md` rules live in `~/.claude/nextc-claude-references/changelog.md`. `docs/buildlog.md` belongs to the `/flutter-build` and `/unity-build` skills.

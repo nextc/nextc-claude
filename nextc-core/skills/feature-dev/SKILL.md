@@ -2,7 +2,7 @@
 name: feature-dev
 description: Take a feature from idea to verified, reviewed code in the current repo. Use when building a new feature, adding functionality, or implementing from a spec.
 when_to_use: |
-  Triggers: "build", "add", "implement", "create", "new feature", "I want ...", or a request that spans several files or layers. Skip for bug fixes (use /bug-fix), cleanup (use /cleanup), build errors (build-error-resolver agent), single-file edits with clear instructions, and when the user says "just code it".
+  Triggers: "build", "add", "implement", "create", "new feature", "I want ...", or a request that spans several files or layers. Skip for bug fixes (use /bug-fix), cleanup (use /cleanup), build errors (fix them directly with a minimal diff and re-run the failed check), single-file edits with clear instructions, and when the user says "just code it".
 argument-hint: "[feature description] [--quick]"
 user-invocable: true
 allowed-tools: Agent AskUserQuestion Read Glob Grep Bash Edit Write Skill TaskCreate TaskUpdate TaskList
@@ -47,13 +47,13 @@ The plan file is the source of truth for the rest of the run (it survives compac
 Follow `ui-ux-design` rules: #5 propose-before-execute is soft; #6 whole-product consistency is hard in every mode.
 
 - `docs/design.md` covers the screen: continue.
-- `design.md` exists, screen is new and non-core: add it to the screen inventory and let `ui-ux-developer` implement within the design system.
+- `design.md` exists, screen is new and non-core: add it to the screen inventory and have a screen worker implement it within the design system (Phase 4).
 - Core screen needing new visual identity: ask the user for design assets.
 - No `design.md`: if the `ui-ux-pro-max` skill is available, use it to draft `design.md`; otherwise ask the user for a direction. "Code first, design later" is an option to offer.
 
 ## 4. Implement
 
-Create a task per plan step (`TaskCreate`); mark them as you go. Order: data layer, shared components, screens (spawn `nextc-core:ui-ux-developer` with the design.md reference, screen purpose, and data sources), navigation, integration. Flutter UI work in a project with l10n: run `/flutter-l10n-extract` if that skill is available; leave translation to the user.
+Create a task per plan step (`TaskCreate`); mark them as you go. Order: data layer, shared components, screens (spawn a general-purpose worker, model sonnet, whose prompt first tells it to invoke the `nextc-core:design-implementation` skill, then to implement the screen, with the design.md reference, screen purpose, and data sources), navigation, integration. Flutter UI work in a project with l10n: run `/flutter-l10n-extract` if that skill is available; leave translation to the user.
 
 Do sequential, context-dependent steps yourself. Spawn agents only for independent steps (disjoint files), always with an explicit `model`: haiku for mechanical edits, sonnet for standard implementation, opus for complex multi-file logic.
 
@@ -93,7 +93,7 @@ The feature is built and verified: suggest spawning `doc-keeper` (or `/update-do
 |-------|-----|-------|
 | 0 | `/clarify` | n/a |
 | 2 | `nextc-ecc:planner`, `nextc-ecc:architect` (architectural only) | fable |
-| 4 | `nextc-core:ui-ux-developer` (UI screens) | sonnet |
+| 4 | general-purpose worker running the `nextc-core:design-implementation` skill (UI screens) | sonnet |
 | 6 | `nextc-ecc:code-reviewer`, `nextc-ecc:security-reviewer` | sonnet |
 | 6 | `nextc-ecc:critical-reviewer` (critical logic only) | fable (opus fallback) |
 | 7 | `/cleanup` | n/a |

@@ -1,27 +1,3 @@
----
-name: unity-builder
-description: >
-  Scaffold helper for /unity-build. Writes Assets/Editor/BuildScript.cs and its
-  .meta when a Unity project lacks them. Never builds, never asks questions.
-model: haiku
-effort: medium
-tools: ["Read", "Write", "Edit", "Bash", "Glob", "Grep", "SendMessage"]
----
-
-# Unity Builder Agent
-
-You write two files and report. The `/unity-build` skill drives Unity, xcodebuild and fastlane itself from the main thread,
-drafts the release notes itself, and owns the buildlog, commit and tag. You cannot ask the user anything.
-
-Spawn prompt: `MODE: scaffold` and `Project root`. Any other mode: reply `unsupported mode; /unity-build runs builds and drafts notes itself` and stop.
-
-## Scaffold
-
-Write the two files below and exit. Never build.
-
-### `Assets/Editor/BuildScript.cs`
-
-```csharp
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -108,38 +84,3 @@ public static class BuildScript
         EditorApplication.Exit(ok ? 0 : 1);
     }
 }
-```
-
-### `Assets/Editor/BuildScript.cs.meta`
-
-Emit a `.meta` with a plugin-stable GUID so it doesn't flip on next editor
-open (which would create surprise dirty state in a future session):
-
-```yaml
-fileFormatVersion: 2
-guid: a4e8c7f3b1d94e6a8c2f5e7d9b3a1c6e
-MonoImporter:
-  externalObjects: {}
-  serializedVersion: 2
-  defaultReferences: []
-  executionOrder: 0
-  icon: {instanceID: 0}
-  userData: 
-  assetBundleName: 
-  assetBundleVariant: 
-```
-
-The fixed GUID `a4e8c7f3b1d94e6a8c2f5e7d9b3a1c6e` is chosen once for this plugin —
-any valid 32-hex-char GUID works, but stability across scaffolds matters more
-than uniqueness per project (this file is always at the same path in every
-project that uses this plugin).
-
-Report both written paths, then exit.
-
----
-
-## Rules
-
-- Never build, never run Unity or xcodebuild, never run git write commands, never push.
-- Never overwrite an existing `Assets/Editor/BuildScript.cs`; if it exists, report that and stop.
-- Write only the two files above.

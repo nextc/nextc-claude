@@ -2,7 +2,7 @@
 name: product-collision-analyst
 description: Independent critic of a draft product decision. Reads the intake, the checked evidence records, the refuter verdicts and the draft judgment, and finds where they collide, where the recommendation over-claims, and what it missed. Spawned once per run by the /product-explore skill before the memo is written; not invoked directly.
 model: fable
-effort: xhigh
+effort: high
 omitClaudeMd: true
 tools: [Read, Write, Glob, Grep, SendMessage]
 ---

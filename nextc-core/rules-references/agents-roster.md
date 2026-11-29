@@ -19,13 +19,14 @@ Decision rule: leads the whole effort → Fable (closed list below); deep reason
 
 | Effort | Use when |
 |--------|----------|
-| **xhigh** | Fable/Opus agents doing multi-artifact synthesis, architecture, deep planning |
-| **high** | Sophisticated coding, reasoning, orchestration, review. Default for sonnet, and for haiku agents doing structured work |
+| **xhigh** | Opus agents doing multi-artifact synthesis, architecture, deep planning. On Fable only where an eval shows a gain over `high` |
+| **high** | Sophisticated coding, reasoning, orchestration, review. Default for sonnet, for every Fable agent, and for haiku agents doing structured work |
 | **medium** | Mechanical, templating, scripted, scaffolding, regex-driven or file-copy work. The floor for any agent that writes files or makes a decision |
 | **low** | Read-only scanning/search workers whose output a higher-effort agent or the lead checks |
 
 - **Floor:** `low` only for read-only scans; at low effort, workers skip searches, stop early or skip checks, so anything that writes, edits, decides or produces structured output stays at `medium` or above.
 - **Downgrade:** when an agent's typical work is mechanical, drop one level (sonnet `high` → `medium`, opus/fable `xhigh` → `high`), but not below `medium`.
+- **Fable defaults to `high`.** Anthropic's Fable 5.2 guidance: "Most of the capability gain arrives by `high`"; `xhigh` "raised scores slightly on Anthropic's coding evaluations and used many more tokens". Measured here on 2026-11-29 (3 runs per case per level): planner, architect and product-collision-analyst scored the same or better at `high` than at `xhigh`, for about half the cost (planner cases $14.38 vs $28.98, architect $2.73 vs $5.56, pr-brinekin $3.43 vs $4.85).
 - **Resolution order:** the `Agent()` call's `effort` parameter, then the definition's `effort:`, then the session's `/effort`, then the model default. Use the call's `effort` to boost a `high` agent for a genuinely hard task or drop an `xhigh` agent for a routine one.
 
 ## Model resolution
@@ -50,12 +51,11 @@ The pairing this repo ships as a default is Opus for the session with Fable as t
 
 | Agent | Model | Effort |
 |---|---|---|
-| `planner` | fable | xhigh |
-| `architect` | fable | xhigh |
-| `product-collision-analyst` | fable | xhigh |
+| `planner` | fable | high |
+| `architect` | fable | high |
+| `product-collision-analyst` | fable | high |
 | `autopilot-decider` | fable | high (fallback: opus at xhigh when Fable is unavailable or out of usage) |
 | `critical-reviewer` | fable | high (fallback: opus at xhigh when Fable is unavailable or out of usage) |
-| `ui-ux-developer` | sonnet | high |
 | `evidence-scout` | sonnet | high |
 | `claim-refuter` | sonnet | high |
 | `lens-analyst` | sonnet | high |
@@ -64,16 +64,11 @@ The pairing this repo ships as a default is Opus for the session with Fable as t
 | `aso-reviewer` | sonnet | high |
 | `code-reviewer` | sonnet | high |
 | `security-reviewer` | sonnet | high |
-| `build-error-resolver` | sonnet | high |
-| `a11y-architect` | sonnet | high |
 | `doc-keeper` | sonnet | high |
 | `flutter-l10n-agent` | sonnet | medium |
 | `kickoff-doc-writer` | sonnet | medium |
 | `opensource-forker` | sonnet | medium |
 | `opensource-sanitizer` | sonnet | medium |
-| `opensource-packager` | sonnet | medium |
-| `flutter-builder` | haiku | medium |
-| `unity-builder` | haiku | medium |
 
 ## Team worker assignments (dynamic, not file-based)
 

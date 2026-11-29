@@ -37,4 +37,4 @@ Pass paths and the range, not file contents: the agent reads the files itself.
 
 ## Fallback
 
-If the agent is unavailable, do the same update inline following `doc-keeper`'s definition, including Real Data Only: verify every fact in-session, mark the unverifiable as `*(unverified — needs check)*`.
+If the agent is unavailable, do the same update inline following `doc-keeper`'s definition and `~/.claude/nextc-claude-references/changelog.md`, including Real Data Only: verify every fact in-session, mark the unverifiable as `*(unverified — needs check)*`.

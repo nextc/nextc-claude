@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Writes the text files of a Unity project that can be created reliably outside the editor, and reads editor logs.
 // It never writes ProjectSettings assets, scenes, or .meta files except the one for BuildScript.cs (same bytes and GUID
-// as /unity-build's scaffold, which commits that file). This script is the only writer of Assets/Editor/BuildScript.cs.
+// as nextc-unity's template, which tests/unity-build-templates.test.mjs keeps equal; /unity-build copies and commits that file). This script is the only writer of Assets/Editor/BuildScript.cs.
 // Usage:
 //   node unity-scaffold.mjs write --dir D --name Pascal --product "My Game" --editor 6000.4.1f1 [--ui uitoolkit|ugui] [--no-lfs] [--tests]
 //   node unity-scaffold.mjs remove-setup --dir D

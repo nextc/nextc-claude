@@ -37,7 +37,7 @@ Read the project context file, `docs/tasks.md`, `docs/spec/`, `docs/design.md`, 
 
 Before spawning workers. Obey `ui-ux-design` rules: #6 whole-product consistency is hard (workers use shared tokens and components and never invent per-screen visuals).
 
-- `docs/design.md` exists: workers honor it through the `ui-ux-developer` persona.
+- `docs/design.md` exists: workers honor it through the `design-implementation` skill body.
 - Missing and the `ui-ux-pro-max` skill is available: use it to draft `design.md` first.
 - Missing and no design skill: tell the user before launching; parallel workers improvising visuals produce drift.
 
@@ -45,7 +45,7 @@ Before spawning workers. Obey `ui-ux-design` rules: #6 whole-product consistency
 
 1. `TaskCreate` per sub-task, `TaskUpdate addBlockedBy` for dependencies, pre-assign `owner`.
 2. Spawn teammates in parallel as `subagent_type: "general-purpose"` with a `name` and an explicit `model` (sonnet standard, opus for complex multi-file state or data flow, haiku for mechanical edits). Prompt = worker preamble from [references/worker-preamble.md](references/worker-preamble.md) with `{team_name}`/`{worker_name}` filled, plus the persona body for specialists, plus the task list and project context.
-3. UI screen persona: read `${CLAUDE_PLUGIN_ROOT}/agents/ui-ux-developer.md`, drop its frontmatter, and append the body to the worker prompt.
+3. UI screen persona: read `${CLAUDE_PLUGIN_ROOT}/skills/design-implementation/SKILL.md`, drop its frontmatter, and append the body to the worker prompt.
 4. Monitor incoming messages and `TaskList`. Unblock the next wave, answer failures by message or reassign, status-check a silent worker, route shared-file conflicts through one worker.
 5. Pass artifacts between agents as file paths, not pasted text. Keep a progress ledger (`docs/plans/<slug>/progress.md` or the plan's `## Progress`): task id, status, artifact path, reviewer verdict. After compaction the ledger is the truth.
 

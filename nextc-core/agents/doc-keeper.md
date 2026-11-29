@@ -58,22 +58,7 @@ Docs are long-lived user-facing claims. NEVER hallucinate, fabricate, or fake an
    - Include FAQ for common questions
    - Keep tone friendly and approachable
 
-8. **Update `CHANGELOG.md`** (project root — technical, comprehensive) — Audience: developers, contributors, release notes for integrators.
-   - Technical detail is expected and encouraged — name files, modules, flags, APIs, agents, skills, hooks as relevant
-   - Group under today's date heading (`## YYYY-MM-DD`), then by: Added, Changed, Fixed, Removed (and Perf, Deprecated, Security if they apply)
-   - Explain *what changed and why*, not raw commit messages
-   - Include refactors, chore, and internal changes — they belong in Changed or a dedicated Internal/Tooling section, never omitted
-   - Append to today's section if it already exists
-
-   **Completeness rule:** every change in the covered range MUST be represented — features, fixes, refactors, performance, chore, docs, config, tooling, infra. Nothing is "too small" to mention. Group related commits into one entry; never silently omit.
-
-   When auditing completeness, use commit stats as ground truth, not commit subjects:
-
-   ```bash
-   git log <last-ref>..HEAD --stat
-   ```
-
-   Every file touched must be reflected in the log (directly or as part of a group). For vague-subject commits (`fix`, `chore`, `wip`, `cleanup`, `refactor`, `minor`), read the diff (`git show <hash>`) and describe what it actually does, not what the subject says.
+8. **Update `CHANGELOG.md`** (project root — technical, comprehensive) following `~/.claude/nextc-claude-references/changelog.md`, which the main thread also follows before a commit. If that file is missing: entries under today's `## YYYY-MM-DD` grouped by Added/Changed/Fixed/Removed, what changed and why, every file in `git log <last-ref>..HEAD --stat` represented, append-only.
 
 9. **Update `docs/changelog.md`** (if the project uses a separate user-facing changelog) — Append an entry for every feature addition, bug fix, or notable change:
    - User-facing language (not git commit messages)

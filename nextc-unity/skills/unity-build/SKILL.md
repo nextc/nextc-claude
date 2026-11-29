@@ -5,7 +5,7 @@ when_to_use: |
   Use when building a Unity game, cutting a release, or producing a test build. Triggers: "build the game", "Unity build", "ship Unity build", "make a release", "test build", "upload to TestFlight", "/unity-build". Arguments may pre-answer the intake (e.g. "testflight both, notes approved"). Skip for Flutter projects (use /flutter-build).
 user-invocable: true
 disable-model-invocation: true
-allowed-tools: Bash Read Edit Write Glob Grep Agent AskUserQuestion SendMessage
+allowed-tools: Bash Read Edit Write Glob Grep AskUserQuestion
 paths: ["**/Assets/**", "**/ProjectSettings/ProjectVersion.txt", "**/Packages/manifest.json"]
 ---
 
@@ -20,8 +20,8 @@ Templates live in `references/`: `release-notes.md` (drafting), `buildlog-templa
 
 > **Threading.** Unity and xcodebuild/fastlane run on the skill's main thread, as Bash `run_in_background: true` with a log
 > file, and the lead waits for the completion notification (no `sleep` polling; foreground Bash calls time out at 10 minutes,
-> and a TestFlight lane runs longer). The only subagent is the scaffold helper, in the foreground. There are no parallel
-> builders: Unity cannot build two targets on one project at once.
+> and a TestFlight lane runs longer). No subagents are used. There are no parallel builders: Unity cannot build two targets on
+> one project at once.
 
 ## Step 1: Read state
 
@@ -67,8 +67,9 @@ Each failure aborts here, before the bump:
 2. **No stale lockfile:** `Temp/UnityLockfile` must not exist.
 3. **iOS prerequisites:** Xcode installed. xcodebuild path: `{team_id}` non-empty (`appleDeveloperTeamID` in `ProjectSettings.asset`). Fastlane path: team
    comes from `fastlane/Appfile`; run the signing preflight in `references/fastlane-signing.md`.
-4. **Scaffold** `Assets/Editor/BuildScript.cs` + `.meta` if missing (foreground):
-   `Agent(subagent_type: "nextc-unity:unity-builder", model: "haiku", prompt: "MODE: scaffold\nProject root: {project_root}")`. They are committed in Step 8.
+4. **Scaffold** `Assets/Editor/BuildScript.cs` + `.meta` if missing. Nothing existing is overwritten; the copies are committed in Step 8:
+   `{ [ -L Assets/Editor ] || [ -L Assets/Editor/BuildScript.cs ] || [ -L Assets/Editor/BuildScript.cs.meta ]; } && { echo "refused: symlinked Assets/Editor"; exit 1; }; if [ ! -e Assets/Editor/BuildScript.cs ]; then mkdir -p Assets/Editor && cp "${CLAUDE_SKILL_DIR}/references/templates/BuildScript.cs" Assets/Editor/ && cp "${CLAUDE_SKILL_DIR}/references/templates/BuildScript.cs.meta" Assets/Editor/ && echo "scaffolded"; else echo "kept existing BuildScript.cs"; fi`
+   A refusal stops the run: a symlink there would send the copy outside the project. An existing `BuildScript.cs` is never touched, and its `.meta` is copied only together with a new `.cs`, so the template GUID never lands on the user's script.
 5. **Secrets-in-bundle guard (SECURITY):** `Assets/` packs verbatim into the APK/IPA. Stop if this prints anything, listing the paths and asking the user to move the secrets out:
    `find Assets -type f \( -iname '.env' -o -iname '.env.*' -o -iname 'secrets.json' -o -iname '*.local.*' -o -iname 'service-account*.json' -o -iname '*-service-account.json' -o -iname '*.pem' -o -iname '*.p12' -o -iname '*.keystore' -o -iname '*.jks' \) 2>/dev/null`
 6. **Baseline for cleanup.** A dirty working tree is not a blocker and is not touched. Record which known noise files are clean now:
@@ -162,7 +163,6 @@ Table and fact lines from `references/report.md`, plus the other dirty files fro
 - **iPad orientations fail App Store validation.** altool returns 409 unless `UIRequiresFullScreen` is set or all four iPad orientations are enabled (Player Settings, or a post-process `Info.plist` step). Fix, bump the build number, rebuild.
 - **External TestFlight distribution needs the tester group to exist first.** Create it in App Store Connect before the lane runs.
 - **Apple raises the minimum iOS version over time.** A minimum-OS warning means the target iOS version in Player Settings or Xcode is too old.
-- **Subagents can be blocked on uploads by a permission layer.** The lead runs the upload lane itself.
 - **Fastlane exit 0 is not delivery.** Prove upload and distribution from the log.
 - **An open Unity Editor makes batch mode exit 0 without building.** Step 3.1 and Step 6 exist for this.
 - **`awk '{print $2}'` on `git status` breaks on paths with spaces.** Use `-z` and `read -d ''`, as in 8a.

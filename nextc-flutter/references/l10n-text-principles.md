@@ -1,6 +1,6 @@
 # L10n Text Principles
 
-> Owner: `nextc-flutter/agents/flutter-l10n-agent.md`. Also referenced by `nextc-flutter/skills/flutter-l10n-*` skills. Update here when style guidance evolves.
+> Referenced by the `nextc-flutter/skills/flutter-l10n-*` skills and by `nextc-flutter/agents/flutter-l10n-agent.md`, which `/flutter-l10n-translate --all` spawns per locale. Update here when style guidance evolves.
 
 These rules apply to ALL user-facing text in Flutter projects.
 

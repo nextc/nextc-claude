@@ -9,7 +9,7 @@ Claude Code marketplace — workflow pipelines, product exploration, project sca
 | Plugin | Skills | Description |
 |--------|--------|-------------|
 | **nextc-core** | clarify, feature-dev, team-feature-dev, bug-fix, cleanup, update-docs, blueprint, finishing-branch, interface-polish, autopilot | Development workflow pipelines that chain into each other |
-| **nextc-ecc** | strategic-compact, session-handoff, search-first, verification-loop, council, adversarial-review, production-audit, +7 more | Core agents (planner, architect, code-reviewer, security-reviewer and more), quality tools, three guard hooks, and a proof gate that sends Claude back once to run checks when a turn ends with unchecked code, migrated from Everything Claude Code |
+| **nextc-ecc** | strategic-compact, session-handoff, search-first, verification-loop, council, adversarial-review, production-audit, +8 more | Core agents (planner, architect, code-reviewer, security-reviewer and more), quality tools, three guard hooks, and a proof gate that sends Claude back once to run checks when a turn ends with unchecked code, migrated from Everything Claude Code |
 | **nextc-product** | product-explore, idea-explore, product-review | Idea to a sourced decision memo (recommendation, cheapest test, kill criteria), a lens-based explorer that shares its evidence, and a review of the shipped product against that memo's thresholds and kill criteria with real numbers |
 | **nextc-project-kickoff** | flutter-kickoff, unity-kickoff | Proposal to a scaffolded Flutter or Unity project with product-specific architecture and task docs |
 | **nextc-flutter** | flutter-build, flutter-l10n (7 sub-skills), flutter-visual-proof | Flutter build/TestFlight pipeline (with an upload guard hook), localization, and screens rendered to images without a simulator so a UI change can be looked at |
@@ -117,7 +117,7 @@ Nothing below is required. These marketplaces provide skills that the nextc plug
 
 | Plugin | Description | Install |
 |--------|-------------|---------|
-| [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | UI/UX design intelligence — 50+ styles, 161 color palettes, 57 font pairings, UX guidelines. Pairs well with `nextc-core`'s `ui-ux-developer` agent. | `claude plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill` |
+| [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | UI/UX design intelligence — 50+ styles, 161 color palettes, 57 font pairings, UX guidelines. Pairs well with `nextc-core`'s `design-implementation` skill. | `claude plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill` |
 | [claude-seo](https://github.com/AgriciDaniel/claude-seo) | Comprehensive SEO analysis — technical audits, content quality, schema markup, competitor pages, and Google Search Console integration. | `claude plugin marketplace add AgriciDaniel/claude-seo` |
 | [geo-seo-claude](https://github.com/zubair-trabzada/geo-seo-claude) | GEO-first SEO — optimize for AI-powered search engines (ChatGPT, Perplexity, Gemini, Google AI Overviews). | `claude plugin marketplace add zubair-trabzada/geo-seo-claude` |
 
@@ -208,7 +208,7 @@ All from **nextc-core**. Skills auto-chain.
 
 ### Design Workflow
 
-The `ui-ux-developer` agent (in **nextc-core**) enforces strict design compliance — tool-agnostic. Provide design assets from any tool, and it implements with pixel-perfect fidelity to `docs/design.md`.
+The `design-implementation` skill (in **nextc-core**) enforces strict design compliance — tool-agnostic. `/feature-dev` and `/team-feature-dev` give it to the workers that build screens: provide design assets from any tool, and they implement with pixel-perfect fidelity to `docs/design.md`. For accessibility (WCAG 2.2 AA, web and native), use `nextc-ecc`'s `/accessibility` skill.
 
 ### ASO Pipeline
 
@@ -229,19 +229,19 @@ No store keys are needed. Optionally you can give a path or env-var name for an 
 ```
 nextc-claude/                         (marketplace root)
 ├── .claude-plugin/marketplace.json   (lists 9 plugins)
-├── nextc-core/rules/nextc-claude/    (16 rules, installed by nextc-core at session start; about 35.7 KB always loaded; rules/ at the root links here)
+├── nextc-core/rules/nextc-claude/    (16 rules, installed by nextc-core at session start; about 35.8 KB always loaded; rules/ at the root links here)
 ├── nextc-core/rules-references/      (long-form rule references, installed to ~/.claude/nextc-claude-references; read on demand)
 ├── rules-evals/                      (before/after behavioral evals and automated rule tuning; costs model calls)
 ├── settings/user-settings.json       (default model and advisor, allow/ask/deny rules + auto mode exceptions, merged into ~/.claude/settings.json)
 ├── scripts/bump-version.mjs          (sets one version across the marketplace and all plugin manifests)
 ├── tests/                            (node --test 'tests/*.test.mjs'; no install, no model calls)
 ├── setup-rules.sh
-├── nextc-core/                       (10 skills, 3 agents)
-├── nextc-ecc/                        (14 skills, 10 agents, 4 hooks; evals/)
+├── nextc-core/                       (11 skills, 2 agents)
+├── nextc-ecc/                        (15 skills, 7 agents, 4 hooks; evals/)
 ├── nextc-product/                    (3 skills, 4 agents)
 ├── nextc-project-kickoff/            (2 skills, 1 agent)
-├── nextc-flutter/                    (9 skills, 2 agents, 1 hook)
-├── nextc-unity/                      (1 skill, 1 agent)
+├── nextc-flutter/                    (9 skills, 1 agent, 1 hook)
+├── nextc-unity/                      (1 skill)
 ├── nextc-aso/                        (3 skills, 3 agents)
 ├── nextc-claude-toolbox/             (4 skills)
 └── nextc-hud/                        (mod: 1 hooks module)

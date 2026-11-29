@@ -10,7 +10,7 @@ Everything shipped here must be project-agnostic: never hardcode project-specifi
 
 - The rules live in `nextc-core/rules/nextc-claude/`; the root `rules/` and `rules-references/` are links into `nextc-core/`, kept so older paths work. `nextc-core/scripts/install-rules.mjs` copies the rules into `~/.claude/rules/nextc-claude` at session start. `./setup-rules.sh` links a checkout there instead, for live edits, and the installer then leaves the link alone.
 - The shipped permission settings and the default model and advisor (`settings/user-settings.json`) reach people only through `./setup-rules.sh`, which appends what is missing; installing or updating a plugin never changes anyone's settings.
-- Every always-loaded rule costs context in every session of every user: about 35.7 KB today (35,740 bytes on 2026-11-28, all rules but `skill-authoring.md`). Keep the set small: long procedures, incident stories and tier tables go in `nextc-core/rules-references/`, read on demand. There is no per-reply context block; do not add one.
+- Every always-loaded rule costs context in every session of every user: about 35.8 KB today (35,761 bytes on 2026-11-29, all rules but `skill-authoring.md`). Keep the set small: long procedures, incident stories and tier tables go in `nextc-core/rules-references/`, read on demand. There is no per-reply context block; do not add one.
 - `skill-authoring.md` is the only path-scoped rule (`paths:`); it loads only when skill or agent files are involved.
 - `nextc-core/rules-references/agents-roster.md` is the validator's source for each agent's model and effort.
 - `tests/` sits outside the plugins so tests don't ship: `node --test 'tests/*.test.mjs'`, no install, no model calls.
@@ -32,7 +32,7 @@ Update rules:
 3. **Every change lands in the log** — features, fixes, refactors, perf, chore, docs, config, tooling. Nothing is "too minor" to mention; group related items but never silently omit a category.
 4. If today's date section already exists, append to it.
 
-See `nextc-core/agents/doc-keeper.md` for the full `CHANGELOG.md` completeness rule (including the `git log --stat` + `git show <hash>` audit procedure). The user-facing `docs/buildlog.md` is owned by `flutter-builder` and `unity-builder`, not this file.
+See `nextc-core/rules-references/changelog.md` for the full `CHANGELOG.md` completeness rule (including the `git log --stat` + `git show <hash>` audit procedure). The user-facing `docs/buildlog.md` is owned by the `/flutter-build` and `/unity-build` skills, not this file.
 
 ## Before every commit
 

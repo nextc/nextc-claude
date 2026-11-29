@@ -16,7 +16,7 @@ scrubbed — the issues and fixes below are platform-level, not project-level.
 File targets referenced throughout:
 
 - `nextc-unity/skills/unity-build/SKILL.md` (skill)
-- `nextc-unity/agents/unity-builder.md` (agent)
+- `nextc-unity/agents/unity-builder.md` (agent; removed later, its BuildScript scaffold became `nextc-unity/skills/unity-build/references/templates/`, copied by the skill itself)
 
 ---
 
@@ -78,8 +78,9 @@ only" / "licensing broken", not as sandbox restrictions.
 
 **Fix.** Run Unity + xcodebuild invocations from the skill's **main thread**,
 not from sub-agents. The main thread inherits the session's sandbox permissions
-and can request escalation. Sub-agents (like `unity-builder`) handle only
-sandbox-safe work: BuildScript scaffolding, buildlog drafting, reporting.
+and can request escalation. Sub-agents (like the `unity-builder` of that time,
+since removed) handled only sandbox-safe work: BuildScript scaffolding,
+buildlog drafting, reporting. Today the skill does all of it itself.
 
 Diagnostic belt-and-braces: if the Unity/xcodebuild log contains `read only`,
 `licensing mutex`, or `permission denied`, treat it as a sandbox signal — do

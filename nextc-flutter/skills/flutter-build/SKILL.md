@@ -5,7 +5,7 @@ when_to_use: |
   Use when building the app, cutting a release, or producing a test build. Triggers: "build the app", "make a release", "ship it", "build APK", "build AAB", "build IPA", "release build", "test build", "upload to TestFlight", "/flutter-build". Arguments may pre-answer the intake (e.g. "testflight both, notes approved"). Skip for l10n work (use /flutter-l10n) and for Unity projects (use /unity-build).
 user-invocable: true
 disable-model-invocation: true
-allowed-tools: Bash Read Edit Write Glob Grep Agent AskUserQuestion SendMessage TaskStop ListAgents
+allowed-tools: Bash Read Edit Write Glob Grep AskUserQuestion
 paths: ["**/pubspec.yaml"]
 ---
 
@@ -18,11 +18,10 @@ It never pushes.
 Templates live in `references/`: `release-notes.md` (drafting), `buildlog-template.md` (entry, status values, lint),
 `fastlane-env.md` (lanes, signing preflight, env, how to run a lane), `report.md` (post-upload verification, report table).
 
-> **Design: the lead waits, nobody goes idle.** A TestFlight lane keeps running 5-15+ minutes after the binary uploads
-> (Apple processing, release notes, tester distribution), longer than a foreground Bash call may run (10 min). A subagent
-> cannot ask or be re-woken for it, so the lead runs the iOS lane itself with Bash `run_in_background: true`; Claude Code
-> re-invokes the session when the background task exits. Never poll with `sleep`. Only the Android build goes to a
-> Haiku builder subagent, and it runs in the foreground of its own turn and returns a fixed result block.
+> **Design: the lead runs every build, as background Bash.** A TestFlight lane keeps running 5-15+ minutes after the binary
+> uploads (Apple processing, release notes, tester distribution), longer than a foreground Bash call may run (10 min), and
+> a Flutter build can too. The lead starts the Android build and the iOS build as Bash `run_in_background: true` commands
+> with a log file each; Claude Code re-invokes the session when a background task exits. Never poll with `sleep`. No subagents are used.
 
 ## Step 0: Read state
 
@@ -65,15 +64,41 @@ file reaches Android only.
 
 ### Secrets Guard (SECURITY, always)
 
-`--dart-define-from-file` bakes every value into the shipped binary. Never pass `.env`, `.env.*`, `secrets.json`, `*.local.*`,
-`service-account*.json`, `*-service-account.json`, `*.pem`, `*.p12`, `*.keystore`, `*.jks` (case-insensitive). If a supplied
+`--dart-define-from-file` bakes every value into the shipped binary. Never pass `.env`, `.env*`, `*.env`, `secrets.*`, `credentials*.json`, `*.local.*`,
+`service-account*.json`, `*-service-account.json`, `*-adminsdk*.json`, `key.properties`, `*.key`, `*.pem`, `*.p8`, `*.p12`, `*.pfx`, `*.keystore`, `*.jks`
+(case-insensitive, checked on the name and on the file a symlink points to). If a supplied
 path matches, stop and refuse, explaining that publishable config belongs in committed Dart constants. Accept a file only
 when the user explicitly names it and it plainly holds non-secret config; when in doubt treat it as secret.
 
 ## Step 2: Pre-flight (no questions, nothing modified yet)
 
 1. `flutter --version` works. Otherwise stop.
-2. Re-run the Secrets Guard on any dart-defines path; the file exists, with an absolute path.
+2. Input and dart-defines guard, run as code (the Secrets Guard above, enforced). `{appname}` and `{version}` come from the repo and
+   are pasted into shell commands below, so they are checked before any of them runs. With `{defines}` the absolute path, or `none`:
+   ```bash
+   # SECURITY: pubspec values go into later shell commands, so they are read here from the file, not pasted, and must be plain.
+   grep -Eq '^name: *[a-z0-9_]+ *$' pubspec.yaml || { echo "refused: pubspec name is not [a-z0-9_]"; exit 1; }
+   grep -Eq '^version: *[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?\+[0-9]+ *$' pubspec.yaml || { echo "refused: pubspec version is not X.Y.Z[-pre]+N"; exit 1; }
+   defines='{defines}'   # the path the user approved at intake, or none
+   mkdir -p build/logs && rm -f build/logs/dart-defines.path   # written only once the guard passes
+   if [ "$defines" != none ]; then
+     case "$defines" in *[\"\'\`\$\\]*) echo "refused: quote, backslash or \$ in dart-defines path"; exit 1 ;; esac
+     [ -f "$defines" ] || { echo "refused: dart-defines file missing"; exit 1; }
+     for n in "$(basename "$defines")" "$(basename "$(realpath "$defines")")"; do
+       case "$(printf '%s' "$n" | tr '[:upper:]' '[:lower:]')" in
+         .env*|*.env|secrets.*|credentials*.json|*.local.*|service-account*.json|*-service-account.json|*-adminsdk*.json|key.properties|*.key|*.pem|*.p8|*.p12|*.pfx|*.keystore|*.jks)
+           echo "refused: secret-bearing dart-defines file"; exit 1 ;;
+       esac
+     done
+     printf '%s' "$defines" > build/logs/dart-defines.path
+   else
+     : > build/logs/dart-defines.path
+   fi
+   echo "guard passed"
+   ```
+   Before pasting `{defines}`, refuse a path that contains `'` or `\` (it would break out of the quotes). A refusal stops
+   the run. The vetted path is in `build/logs/dart-defines.path` (empty for `none`); the build commands below read the flag
+   from that file, never from a pasted path, and refuse to build when the file is missing (the guard did not run).
 3. iOS via fastlane: resolve the lane and run the signing preflight in `references/fastlane-env.md`. Missing signing config stops the run here.
 4. `mkdir -p build/logs` and save the approved notes to `build/logs/whatsnew.txt` (used for `FL_CHANGELOG` and the buildlog).
 5. Note `date +%s` as `start_epoch` (artifact freshness check).
@@ -89,30 +114,38 @@ A dirty working tree is not a blocker. Only `pubspec.yaml` and `docs/buildlog.md
 
 ## Step 4: Build
 
-Start both platforms together, then wait for both.
+Start both platforms together as background Bash commands, then wait for both. Substitute every placeholder with a concrete value first.
 
-**Android** - spawn the builder (omit `name`, so it is a plain background subagent and not a parked teammate):
+**Android** - the lead runs it, with `run_in_background: true`. It writes the log, never echoes `key.properties` or any signing value
+(do not `cat` it), renames the fresh artifact into `build/` with `mv` (never `cp`), and prints one result line:
 
+```bash
+cd "{project_root}" && mkdir -p build/logs && touch build/logs/android.start
+[ -f build/logs/dart-defines.path ] || { echo "ANDROID_FAILED pre-flight guard did not run"; exit 1; }
+defs=$(cat build/logs/dart-defines.path)
+flutter build {apk|appbundle} -t lib/main.dart --{mode} ${defs:+"--dart-define-from-file=$defs"} > build/logs/android.log 2>&1; rc=$?
+if [ $rc -eq 0 ]; then
+  art=$(sed -En 's/.*Built (.*\.(apk|aab)).*/\1/p' build/logs/android.log | tail -1)
+  case "$art" in build/app/outputs/*) ;; *) art="" ;; esac   # SECURITY: only move Flutter's own output
+  [ -f "$art" ] && [ "$art" -nt build/logs/android.start ] || art=$(find build/app/outputs -name '*.{apk|aab}' -newer build/logs/android.start 2>/dev/null | head -1)
+  if [ -n "$art" ]; then
+    mv -- "$art" "build/{appname}_{version}_{build}.{apk|aab}"
+    echo "ANDROID_OK build/{appname}_{version}_{build}.{apk|aab} $(stat -f %z "build/{appname}_{version}_{build}.{apk|aab}") bytes"
+  else echo "ANDROID_FAILED build exited 0 but no fresh artifact found"; fi
+else echo "ANDROID_FAILED exit $rc, see build/logs/android.log"; fi
 ```
-Agent(subagent_type: "nextc-flutter:flutter-builder", model: "haiku", run_in_background: true,
-  description: "Build Flutter Android",
-  prompt: "Platform: android\nArtifact: {apk|aab}\nMode: {mode}\nVersion: {version}\nBuild number: {build}\n
-  App name: {appname}\nDart defines: {non-secret path or none}\nProject root: {absolute path}\n
-  Log file: build/logs/android.log\nStart epoch: {start_epoch}")
-```
-
-Substitute every placeholder with a concrete value before sending. It returns the `===BUILD_RESULT===` block described in its definition.
 
 **iOS** - the lead runs it, in the background, per `references/fastlane-env.md` ("Running the lane"):
 fastlane `ios {lane}` from `ios/` with `FL_CHANGELOG="$(cat ../build/logs/whatsnew.txt)"` for the TestFlight lane, output to
-`build/logs/ios-{lane}.log`; or, with no Fastfile, `flutter build ipa --export-method ad-hoc {dart_define_flag}` to
+`build/logs/ios-{lane}.log`; or, with no Fastfile, `defs=$(cat build/logs/dart-defines.path) && flutter build ipa --export-method ad-hoc ${defs:+"--dart-define-from-file=$defs"}` to
 `build/logs/ios-flutter.log`. Dart defines go only to `flutter` commands, never the fastlane path.
 
 Tell the user in one line what is running, then end the turn. Resume when each completion notification arrives. If Android
 finished first, record its result and keep waiting for iOS; the build is done only when every started process has exited.
-A builder that is still listed after returning its result: `TaskStop` it (check with `ListAgents`). Never stop anything that is still running a lane.
+Never stop anything that is still running a lane. A failed Android build is not retried; show the tail of `build/logs/android.log` with signing lines left out
+(`tail -40 build/logs/android.log | grep -viE 'password|storeFile|keyAlias'`).
 
-**Android artifacts** (read from the builder's block): `build/{appname}_{version}_{build}.{apk,aab}`.
+**Android artifact** (the `ANDROID_OK` line): `build/{appname}_{version}_{build}.{apk,aab}`.
 **iOS artifact:** after the lane exits, move the IPA fastlane printed (else the newest of `ios/*.ipa build/ios/ipa/*.ipa`
 newer than `start_epoch`) to `build/{appname}_{version}_{build}.ipa` with `mv`.
 
@@ -144,7 +177,6 @@ Use the table and the three-facts lines from `references/report.md`.
   the lane runs, or distribution fails after a successful upload. Check the group name in the log (Step 5).
 - **Apple raises the minimum iOS version over time.** An "SDK/minimum OS" warning or rejection means the deployment
   target or Xcode is too old: raise `IPHONEOS_DEPLOYMENT_TARGET` and update Xcode; the warning is not a transient.
-- **Builder subagents can be blocked on uploads by a permission layer.** That is why the lead runs the upload lane, in its own session.
 - **Fastlane exit 0 is not delivery.** Prove upload and distribution from the log (`references/report.md`).
 - **Foreground Bash calls time out at 10 minutes.** TestFlight processing is longer; always use `run_in_background`.
 - **`build_adhoc` is not what shipping builds use.** Every real build here goes to TestFlight, so that is the default lane.
@@ -158,4 +190,4 @@ Use the table and the three-facts lines from `references/report.md`.
 - Never retry a failed upload lane without a diagnosis. A second upload of an already-recorded `{version}+{build}` is
   denied by the nextc-flutter upload guard hook; if it fires, believe it and read the buildlog.
 - Fastlane secrets stay in `~/.fastlane-nextc/`. Never read them into a report, log or commit, and never set `MATCH_PASSWORD`.
-- If the builder agent is unavailable, run the Android command from its definition inline in the lead.
+- Never modify source or `pubspec.yaml` (beyond the version line) or run git write commands from a build command; never print or read signing files (`key.properties`, keystores).

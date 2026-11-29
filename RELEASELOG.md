@@ -1,5 +1,11 @@
 # Release Log
 
+## v1.11.4 (2026-11-29)
+
+**Fewer agents, and the Fable agents cost about half as much.** `planner`, `architect` and `product-collision-analyst` now run at effort `high` instead of `xhigh`: in the plugins' own evals they scored the same or better for about half the cost. Six agents became something simpler. `ui-ux-developer` and `a11y-architect` are now the skills `design-implementation` and `/accessibility`. `/flutter-build` runs the Android build itself. `/unity-build` copies `BuildScript.cs` from its own templates, only when the file is missing. `/opensource-pipeline` does its packaging itself. `build-error-resolver` is gone: build errors are fixed directly. That leaves 18 agents instead of 24. If you spawned any of the removed agents by name, use the skill or build step that replaced it.
+
+**Stricter secret checks.** `/flutter-build` now checks, in shell code, that the pubspec name and version are plain. It refuses a wider set of secret files as dart-defines, symlinks included, and its build commands take the flag only from the path that passed. The open-source forker and sanitizer share one pattern list that is the union of their old ones, which now also catches `postgresql://`, `mongodb+srv://` and encrypted private keys. The release gate stops if that list cannot be read, and it passes warnings only after each one is shown to be a placeholder. Update `nextc-core`, `nextc-ecc`, `nextc-flutter` and `nextc-unity` together.
+
 ## v1.11.3 (2026-11-28)
 
 **A proof gate in `nextc-ecc`.** When Claude ends a turn having changed code with no passing check since, a new hook sends it back once to run the analyzer or tests that cover the change and report each command with its result; a task an agent marks done with its own unchecked edits stays open once. It runs nothing itself, never blocks a tool, skips docs, the session's scratchpad and files deleted since, and stays quiet while a subagent is still working, when Claude ends with a question, inside `/autopilot` runs, and with `PROOF_GATE=off`. `nextc-hud` stops sending its own proof follow-up while the gate is active, so you get one nudge, not two. Update `nextc-ecc` and `nextc-hud` together.

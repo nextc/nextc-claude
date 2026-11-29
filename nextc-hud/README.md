@@ -297,7 +297,7 @@ When a turn ends, the mod records the session in its own store: project folder n
 ### Used this turn
 
 ```
-used · skills: flutter-build · agents: flutter-builder (haiku), code-reviewer ×2 (sonnet)
+used · skills: flutter-l10n-translate · agents: flutter-l10n-agent (sonnet), code-reviewer ×2 (sonnet)
 ```
 
 - **Skills**: each `Skill` tool call that ran without error, plus each slash command you typed that isn't built into Claude Code and handed Claude a prompt (shown as `/name`). These hooks don't use `skill.prompt`.

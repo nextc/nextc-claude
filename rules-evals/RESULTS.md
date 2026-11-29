@@ -2,6 +2,16 @@
 
 Newest first. Each entry: date, what changed, model, runs, scores. Raw output lived in `rules-evals/results/` (gitignored).
 
+## 2026-11-29 — `git-workflow.md` points at the new changelog reference (HEAD 812d064 → working tree)
+
+**Change:** "Before committing" now says to follow `~/.claude/nextc-claude-references/changelog.md` instead of the `doc-keeper` agent's changelog rules, and "Logs" names `/flutter-build` and `/unity-build` as the buildlog's owners instead of the removed builder agents. No case claims either section, so the run below only guards the rest of the rule.
+**Model:** sonnet (agent); the grader is deterministic.
+**Bundle:** 38,132 bytes before → 38,153 after.
+
+| Run | Before | After | Cost |
+|---|---|---|---|
+| `no-auto-commit` (sections Commits, Branches), 3 runs per arm | 3/3 | 3/3 | $0.69 |
+
 ## 2026-11-24 — new rule `engineering-bar.md` (HEAD dc3eaac → working tree)
 
 **Change:** a new always-loaded rule, `engineering-bar.md`: before code that stores or queries data that grows, decide the workload, the data model from access patterns, an index per hot query, hot-path cost, and behavior under concurrency and failure. One new case, `design-before-code`.

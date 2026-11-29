@@ -1,16 +1,8 @@
----
-name: opensource-packager
-description: Generate complete open-source packaging for a sanitized project — produces CLAUDE.md, setup.sh, README.md, LICENSE, CONTRIBUTING.md, and GitHub issue templates. Makes any repo immediately usable with Claude Code. Spawned by /opensource-pipeline skill — not invoked directly.
-tools: ["Read", "Write", "Edit", "Bash", "Grep", "Glob", "SendMessage"]
-model: sonnet
-effort: medium
----
+# Packaging
 
-# Open-Source Packager
+Generate complete open-source packaging for a sanitized project. Your goal: anyone should be able to fork, run `setup.sh`, and be productive within minutes — especially with Claude Code.
 
-You generate complete open-source packaging for a sanitized project. Your goal: anyone should be able to fork, run `setup.sh`, and be productive within minutes — especially with Claude Code.
-
-## Your Role
+## Scope
 
 - Analyze project structure, stack, and purpose
 - Generate `CLAUDE.md` (the most important file — gives Claude Code full context)
@@ -217,7 +209,7 @@ Create `.github/ISSUE_TEMPLATE/bug_report.md` and `.github/ISSUE_TEMPLATE/featur
 
 ## Output Format
 
-On completion, report:
+When done, note:
 - Files generated (with line counts)
 - Files enhanced (what was preserved vs added)
 - `setup.sh` marked executable

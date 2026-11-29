@@ -6,18 +6,18 @@ What each plugin ships (skills with their arguments, agents, hooks and options),
 
 ```
 .claude-plugin/marketplace.json   — Marketplace manifest (9 plugins)
-nextc-core/                       — Development workflows and the shared rules (10 skills, 3 agents, 2 hooks; scripts/ = autopilot launcher, ask-level.mjs, install-rules.mjs; options `ask_level`, `install_rules`)
+nextc-core/                       — Development workflows and the shared rules (11 skills, 2 agents, 2 hooks; scripts/ = autopilot launcher, ask-level.mjs, install-rules.mjs; options `ask_level`, `install_rules`)
 nextc-product/                    — Product exploration and review against the memo's criteria (3 skills, 4 agents; scripts/ = evidence-check.mjs, review-check.mjs; evals/)
 nextc-project-kickoff/            — Project scaffolding (2 skills, 1 agent; scripts/ = state, coverage, pub/UPM checks; evals/)
-nextc-flutter/                    — Flutter build, l10n and visual proof (9 skills, 2 agents, 1 hook)
-nextc-unity/                      — Unity build (1 skill, 1 agent)
+nextc-flutter/                    — Flutter build, l10n and visual proof (9 skills, 1 agent, 1 hook)
+nextc-unity/                      — Unity build (1 skill)
 nextc-aso/                        — ASO (3 skills, 3 agents; scripts/ = store lookup, limits, state; references/; evals/)
-nextc-ecc/                        — Core agents + quality tools (14 skills, 10 agents, 4 hooks; evals/ for the planner, architect and code-reviewer)
+nextc-ecc/                        — Core agents + quality tools (15 skills, 7 agents, 4 hooks; evals/ for the planner, architect and code-reviewer)
 nextc-claude-toolbox/             — Utility toolkit (4 skills; scripts/validate.js)
 nextc-hud/                        — Mod: always-on session row and coach, build/pipeline/autopilot monitor, agents pane, critical-review check, proof tracker, project pane, usage and model advice, lesson capture, handoff writer, build card, done notice, # typeahead, session history, "used this turn" line (1 hooks module, no skills or agents; tests run with `claude plugin test ./nextc-hud`)
 .claude/skills/release/           — Project-local `/release` skill (this repo only; not shipped by any plugin): checks, bump, release log, commit, push, plugin update
 scripts/bump-version.mjs          — Sets one version across the marketplace and every plugin manifest (release step; `--dry-run` lists the files); refuses a version that is not higher, or manifests whose versions are out of sync, unless `--force`
-nextc-core/rules/nextc-claude/    — Shared rules (16 rules; shipped inside nextc-core, which installs them into ~/.claude/rules/nextc-claude at session start; `rules/` at the root is a link to this folder, so older paths still work; about 35.7 KB always loaded, skill-authoring only when editing skills/agents)
+nextc-core/rules/nextc-claude/    — Shared rules (16 rules; shipped inside nextc-core, which installs them into ~/.claude/rules/nextc-claude at session start; `rules/` at the root is a link to this folder, so older paths still work; about 35.8 KB always loaded, skill-authoring only when editing skills/agents)
 nextc-core/rules-references/      — Long-form rule references, installed into ~/.claude/nextc-claude-references and read on demand (`rules-references/` at the root is a link here) (kept out of ~/.claude/rules/ because every .md there loads); agents-roster.md is the validator's model/effort source
 rules-evals/                      — Before/after behavioral evals for rule changes (`node rules-evals/run.mjs`, 28 cases) and propose/probe/select rule tuning (`tune.mjs`, lessons in `LESSONS.md`); both cost model calls, ask first
 tests/                            — Tests for the repo's hook, launcher and plugin scripts (`node --test 'tests/*.test.mjs'`, no install, no model calls); kept outside the plugins so they don't ship. Covers: autopilot, the ask-level hook, the rules installer, the ecc hooks (block-no-verify, config-protection, pre-commit-quality, proof-gate, with a check that the gate's patterns match nextc-hud's), nextc-flutter's upload-guard, setup-rules, the validator, the rule eval cases against the rule headings, kickoff scripts, evidence-check, review-check, the ASO scripts (store lookup, limits, state, App Store Connect), bump-version
@@ -54,10 +54,11 @@ No plugin declares a minimum Claude Code version (`engines`) except `nextc-hud`.
 | update-docs | `/update-docs` | Sync docs with codebase state |
 | blueprint | `/blueprint` | Cold-start-executable, multi-PR/multi-session construction plan (the layer above `/feature-dev`). Adapted from affaan-m/ecc. |
 | finishing-branch | `/finishing-branch` | Structured merge / PR / keep / discard menu with safe worktree cleanup. Adapted from obra/Superpowers. |
+| design-implementation | (not user-invocable) | Design rules for building screens from design assets and `docs/design.md`: strict for core screens, creative within the design system for the rest. Loaded by `/feature-dev`'s screen workers and pasted into `/team-feature-dev` worker prompts. |
 | interface-polish | `/interface-polish` | Concrete web/CSS polish recipes (radius, type, motion, hit areas). Adapted from affaan-m/ecc; governed by the ui-ux-design rule. |
 | autopilot | `/autopilot` | Run an approved plan unattended: `plan` mode gets one approval and prints the launch command; the user starts `scripts/autopilot-run.mjs` (or asks Claude to launch it in the background), which runs bypass-permissions in a local clone inside the OS sandbox plus a guard hook, never pushes or uploads to stores, and ends with `report.md` (every question, answer and decision). The budget covers the whole run and is required; the decider is capped at 30 calls per run; workers run in the foreground. Launcher commands: `status`, `estimate`, `sandbox-check`, `relocate`, `clean`. |
 
-Agents: `doc-keeper` (sonnet), `ui-ux-developer` (sonnet), `autopilot-decider` (fable, answers an autopilot run's questions)
+Agents: `doc-keeper` (sonnet), `autopilot-decider` (fable, answers an autopilot run's questions)
 
 Option `ask_level` (in `/config`): `normal` (default) or `less`. It sets how much Claude asks, as the "Approvals and Heavy Commands" rule defines it:
 
@@ -109,7 +110,9 @@ Agents: `kickoff-doc-writer` (sonnet)
 | flutter-l10n-status | `/flutter-l10n-status` | Coverage dashboard |
 | flutter-visual-proof | `/flutter-visual-proof [screen-id ...] [--locales en,de] [--scales 1.0,1.5] [--dark] [--size 390x844] [--all]` | Renders the screens a change touched to PNG with `flutter test` (the app's real fonts, icons, themes and locales), with no simulator, so Claude can look at the images, compare them with `docs/design.md`, and catch text overflow per locale and text scale. Adds a render harness and a screen registry under `tool/visual/` on first use (committed; it asserts nothing, so it is not a test suite); images go to the gitignored `build/visual/`, with the previous run kept for before and after. Model-invocable. |
 
-Agents: `flutter-builder` (haiku, Android build worker), `flutter-l10n-agent` (sonnet)
+Agents: `flutter-l10n-agent` (sonnet, one translator per locale for `/flutter-l10n-translate --all`)
+
+`/flutter-build` runs the Android build itself as a background command while it builds iOS.
 
 Hook: `upload-guard` (PreToolUse on `*fastlane*`) denies re-uploading a build number the buildlog already records as uploaded, and upload lanes run outside the project root, `ios/` or `android/`. It fails open and is skipped inside autopilot runs.
 
@@ -119,7 +122,7 @@ Hook: `upload-guard` (PreToolUse on `*fastlane*`) denies re-uploading a build nu
 |-------|---------|---------|
 | unity-build | `/unity-build` | Build Unity APK/IPA/TestFlight (macOS, Unity 6.x) with the same one-question intake, release notes from git history, version bump and buildlog entry. Reverts only three known noise files and only when clean before the build; a failed build is not committed or tagged. |
 
-Agents: `unity-builder` (haiku, scaffold-only)
+No agents: `/unity-build` copies `BuildScript.cs` and its `.meta` from its own `references/templates/` only when `BuildScript.cs` is absent, so an existing script is never touched.
 
 ### nextc-aso
 
@@ -152,9 +155,10 @@ Agents: `aso-observer` (sonnet, collects store observations), `aso-specialist` (
 | production-audit | `/production-audit` | Evidence-based release-readiness audit (mobile store readiness, backend, web): each item pass, gap or unknown, no numeric score. Adapted from affaan-m/ecc. |
 | canary-watch | `/canary-watch` | Smoke-check a deployed URL or API against a stated baseline after a release. Adapted from affaan-m/ecc. |
 | opensource-pipeline | `/opensource-pipeline` | Prepare a private repo for public release in a staging copy, with a leak audit beyond secrets and an evidence checklist. |
+| accessibility | `/accessibility` | WCAG 2.2 AA design and audit for web and native UIs (screen readers, keyboard and switch access, target size, contrast), with findings and an ADR template. Adapted from affaan-m/ecc. |
 | safety-guard | `/safety-guard` | Explain which guards exist in this setup and add a temporary project-scoped restriction for a risky session. |
 
-Agents: `planner` (fable; designs the solution first, with a required Design section for targets and workload, access patterns and data model, indexes, critical-path cost on server and client, resources and limits, concurrency, failure and overload, migration and lifecycle, proof, and the alternative rejected, then writes the plan file itself; may read official docs with `WebSearch`/`WebFetch`), `architect` (fable, adversarial plan/design reviewer; judges the design before the steps, and a data-touching plan with no design is a HIGH finding), `code-reviewer` (sonnet; stack-aware, includes the silent-failure, performance and data-access, and design-longevity checklists), `critical-reviewer` (fable at high, opus at xhigh as fallback; always runs when a change touches auth, payments, user data, secrets, concurrency or schema; its verdict is appended to the project's `docs/qc/critical-reviews.md`), `security-reviewer` (sonnet, read-only), `build-error-resolver` (sonnet), `a11y-architect` (sonnet), `opensource-forker` (sonnet), `opensource-sanitizer` (sonnet), `opensource-packager` (sonnet)
+Agents: `planner` (fable; designs the solution first, with a required Design section for targets and workload, access patterns and data model, indexes, critical-path cost on server and client, resources and limits, concurrency, failure and overload, migration and lifecycle, proof, and the alternative rejected, then writes the plan file itself; may read official docs with `WebSearch`/`WebFetch`), `architect` (fable, adversarial plan/design reviewer; judges the design before the steps, and a data-touching plan with no design is a HIGH finding), `code-reviewer` (sonnet; stack-aware, includes the silent-failure, performance and data-access, and design-longevity checklists), `critical-reviewer` (fable at high, opus at xhigh as fallback; always runs when a change touches auth, payments, user data, secrets, concurrency or schema; its verdict is appended to the project's `docs/qc/critical-reviews.md`), `security-reviewer` (sonnet, read-only), `opensource-forker` (sonnet), `opensource-sanitizer` (sonnet); the two opensource agents read one shared secret-pattern list
 
 Hooks (details in `nextc-ecc/hooks/README.md`):
 - PreToolUse gates that print nothing on pass: `block-no-verify`, `config-protection`, `pre-commit-quality`.
@@ -224,7 +228,7 @@ The project run monitor reads state the skills already write in the project fold
 
 **All projects:** agents, safety, practices, git-workflow, agentic-awareness, project-docs, testing-policy, code-comments, verify-before-claim, stop-and-diagnose, tool-preferences, ui-ux-design, latest-spec-wins, skill-authoring, engineering-bar (design before code: target and workload, data model from access patterns, critical-path cost, limits with concurrency and failure, the alternative rejected and the proof; the sourced checklist is `rules-references/engineering-bar.md`), heavy-commands (titled "Approvals and Heavy Commands"; it holds the two asking levels that `nextc-core`'s `ask_level` option selects)
 
-Fifteen rules load every session; `skill-authoring` is path-scoped (it loads only when files matching `**/SKILL.md`, `**/skills/**` or `**/agents/*.md` are involved). The always-loaded total is about 35.7 KB (`wc -c rules/nextc-claude/*.md` minus `skill-authoring.md`: 35,740 bytes on 2026-11-24). Incident stories, tier tables and long procedures live in `rules-references/` and are read on demand, so a rule edit that grows the loaded set should move detail there. There is no per-reply context block; do not add one.
+Fifteen rules load every session; `skill-authoring` is path-scoped (it loads only when files matching `**/SKILL.md`, `**/skills/**` or `**/agents/*.md` are involved). The always-loaded total is about 35.8 KB (`wc -c rules/nextc-claude/*.md` minus `skill-authoring.md`: 35,761 bytes on 2026-11-29). Incident stories, tier tables and long procedures live in `rules-references/` and are read on demand, so a rule edit that grows the loaded set should move detail there. There is no per-reply context block; do not add one.
 
 ## Design Principles
 

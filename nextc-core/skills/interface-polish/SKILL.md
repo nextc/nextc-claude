@@ -56,7 +56,7 @@ first-frame stutter on compositor-friendly properties (`transform`, `opacity`, `
 ```
 
 **Hit areas** — interactive controls ≥ 40×40px (ideally 44×44px). Expand a small visible icon with a
-pseudo-element, but don't let expanded hit areas overlap. (For full accessibility, use the `a11y-architect` agent.)
+pseudo-element, but don't let expanded hit areas overlap. (For full accessibility, use the `nextc-ecc:accessibility` skill.)
 
 ## Review output
 
@@ -80,5 +80,5 @@ small controls still have usable hit areas.
 ## Relationship
 
 - `ui-ux-design.md` (rule) — color/typography/glass/consistency; **overrides** these recipes on conflict.
-- `ui-ux-developer` agent — implements approved designs; use this skill for the polish pass.
-- `a11y-architect` agent — accessibility (target size, focus, contrast) beyond visual polish.
+- `nextc-core:design-implementation` skill — implements approved designs; use this skill for the polish pass.
+- `nextc-ecc:accessibility` skill — accessibility (target size, focus, contrast) beyond visual polish.

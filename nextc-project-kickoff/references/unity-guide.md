@@ -6,7 +6,7 @@ Facts below were checked on 2026-11-16 unless marked `(unverified)`. Sources: ht
 
 | Created by | What |
 |------------|------|
-| `scripts/unity-scaffold.mjs write` (text only) | folder tree, `.asmdef` files, `.gitignore`, `.gitattributes`, `.editorconfig`, `Makefile`, `ProjectSettings/ProjectVersion.txt` (so the Hub opens the right editor), `Assets/Editor/BuildScript.cs` (+ `.meta`, same bytes and GUID as `/unity-build`'s scaffold), `Assets/Editor/KickoffSetup.cs` |
+| `scripts/unity-scaffold.mjs write` (text only) | folder tree, `.asmdef` files, `.gitignore`, `.gitattributes`, `.editorconfig`, `Makefile`, `ProjectSettings/ProjectVersion.txt` (so the Hub opens the right editor), `Assets/Editor/BuildScript.cs` (+ `.meta`, same bytes and GUID as the template `/unity-build` copies), `Assets/Editor/KickoffSetup.cs` |
 | `scripts/upm-check.mjs --write` | `Packages/manifest.json`, resolved at run time |
 | The Unity editor (batch step, or first open in the Hub) | `ProjectSettings/*.asset` (including `ProjectSettings.asset`), every other `.meta`, `Library/`, the `Main` scene, bundle id stamping |
 
@@ -87,7 +87,7 @@ Not accepted: run `remove-setup` anyway (the file does nothing without the batch
 
 ## BuildScript contract (the one `/unity-build` expects)
 
-`Assets/Editor/BuildScript.cs` is written only by `unity-scaffold.mjs write`, from `references/templates/unity/BuildScript.cs`, which equals the scaffold in `nextc-unity/agents/unity-builder.md` (checked 2026-11-16).
+`Assets/Editor/BuildScript.cs` is written only by `unity-scaffold.mjs write`, from `references/templates/unity/BuildScript.cs`, which `tests/unity-build-templates.test.mjs` keeps byte-equal to `nextc-unity/skills/unity-build/references/templates/BuildScript.cs` (the copy `/unity-build` installs; plugins cannot share files at runtime).
 
 | Method | Invoked as | Reads | Writes |
 |--------|------------|-------|--------|

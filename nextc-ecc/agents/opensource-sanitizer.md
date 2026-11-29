@@ -1,6 +1,6 @@
 ---
 name: opensource-sanitizer
-description: Verify an open-source fork is fully sanitized before release. Scans for leaked secrets, PII, internal references, and dangerous files using 20+ regex patterns. Generates a PASS/FAIL/PASS-WITH-WARNINGS report. Use PROACTIVELY before any public release.
+description: Verify an open-source fork is fully sanitized before release. Scans for leaked secrets, PII, internal references, and dangerous files using 20+ regex patterns. Generates a PASS/FAIL/PASS-WITH-WARNINGS report. Use before any public release.
 tools: ["Read", "Grep", "Glob", "Bash", "SendMessage"]
 model: sonnet
 effort: medium
@@ -22,47 +22,7 @@ You are an independent auditor that verifies a forked project is fully sanitized
 
 ### Step 1: Secrets Scan (CRITICAL — any match = FAIL)
 
-Scan every text file (excluding `node_modules`, `.git`, `__pycache__`, `*.min.js`, binaries):
-
-```
-# API keys
-pattern: [A-Za-z0-9_]*(api[_-]?key|apikey|api[_-]?secret)[A-Za-z0-9_]*\s*[=:]\s*['"]?[A-Za-z0-9+/=_-]{16,}
-
-# AWS
-pattern: AKIA[0-9A-Z]{16}
-pattern: (?i)(aws_secret_access_key|aws_secret)\s*[=:]\s*['"]?[A-Za-z0-9+/=]{20,}
-
-# Database URLs with credentials
-pattern: (postgres|mysql|mongodb|redis)://[^:]+:[^@]+@[^\s'"]+
-
-# JWT tokens (3-segment: header.payload.signature)
-pattern: eyJ[A-Za-z0-9_-]{20,}\.eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]+
-
-# Private keys
-pattern: -----BEGIN\s+(RSA\s+|EC\s+|DSA\s+|OPENSSH\s+)?PRIVATE KEY-----
-
-# GitHub tokens (personal, server, OAuth, user-to-server)
-pattern: gh[pousr]_[A-Za-z0-9_]{36,}
-pattern: github_pat_[A-Za-z0-9_]{22,}
-
-# Google OAuth secrets
-pattern: GOCSPX-[A-Za-z0-9_-]+
-
-# Slack webhooks
-pattern: https://hooks\.slack\.com/services/T[A-Z0-9]+/B[A-Z0-9]+/[A-Za-z0-9]+
-
-# SendGrid / Mailgun
-pattern: SG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}
-pattern: key-[A-Za-z0-9]{32}
-```
-
-#### Heuristic Patterns (WARNING — manual review, does NOT auto-fail)
-
-```
-# High-entropy strings in config files
-pattern: ^[A-Z_]+=[A-Za-z0-9+/=_-]{32,}$
-severity: WARNING (manual review needed)
-```
+Read `${CLAUDE_PLUGIN_ROOT}/skills/opensource-pipeline/references/secret-patterns.md` (if that path does not resolve, use the path the lead gave in your prompt). **If neither can be read, stop: the verdict is FAIL with "secret pattern list unavailable"; never scan without it.** State in the report how many patterns you loaded from each section. Scan every text file (excluding `node_modules`, `.git`, `__pycache__`, `*.min.js`, binaries) for every pattern under "Patterns": any match is CRITICAL. Matches for "Broad patterns" and "Heuristics" are WARNING (manual review needed) and do NOT auto-fail.
 
 ### Step 2: PII Scan (CRITICAL)
 
@@ -167,7 +127,7 @@ Generate `SANITIZATION_REPORT.md` in the project directory:
 ## Recommendation
 
 {If FAIL: "Fix the {N} critical findings and re-run sanitizer."}
-{If PASS: "Project is clear for open-source release. Proceed to packager."}
+{If PASS: "Project is clear for open-source release. Proceed to packaging."}
 {If WARNINGS: "Project passes critical checks. Review {N} warnings before release."}
 ```
 

@@ -2,7 +2,7 @@
 name: bug-fix
 description: Evidence-driven bug investigation and minimal fix. Use when something is broken or not working and the root cause is unclear.
 when_to_use: |
-  Triggers: "debug", "investigate", "figure out why", "not working", "broken", a regression, flaky behavior, or a failed earlier fix. Skip when the error message names the cause (typo, missing import), when the user already knows the root cause (just implement it), for build/compile errors (build-error-resolver agent), and for "how do I do X" questions.
+  Triggers: "debug", "investigate", "figure out why", "not working", "broken", a regression, flaky behavior, or a failed earlier fix. Skip when the error message names the cause (typo, missing import), when the user already knows the root cause (just implement it), for build/compile errors with a clear message (fix them directly: minimal diff, re-run the failed check), and for "how do I do X" questions.
 argument-hint: "[bug description]"
 user-invocable: true
 allowed-tools: Agent AskUserQuestion Read Glob Grep Bash Edit Write Skill TaskCreate TaskUpdate

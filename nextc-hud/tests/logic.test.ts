@@ -134,12 +134,12 @@ describe('used this turn', () => {
 
   test('counts repeats and keeps names only', () => {
     let u = emptyUsed()
-    u = addSkill(u, 'flutter-build')
-    u = addAgent(u, { type: 'flutter-builder', model: 'haiku', background: false })
+    u = addSkill(u, 'flutter-l10n-translate')
+    u = addAgent(u, { type: 'flutter-l10n-agent', model: 'sonnet', background: false })
     u = addAgent(u, { type: 'code-reviewer', model: 'sonnet', background: false })
     u = addAgent(u, { type: 'code-reviewer', model: 'sonnet', background: false })
     u = addAgent(u, { type: 'Explore', model: undefined, background: true })
-    expect(usedLine(u)).toBe('used · skills: flutter-build · agents: flutter-builder (haiku), code-reviewer ×2 (sonnet), Explore (default, background)')
+    expect(usedLine(u)).toBe('used · skills: flutter-l10n-translate · agents: flutter-l10n-agent (sonnet), code-reviewer ×2 (sonnet), Explore (default, background)')
   })
 
   test('strips control characters from model-written names', () => {
