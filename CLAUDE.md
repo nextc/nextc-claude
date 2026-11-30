@@ -1,6 +1,6 @@
 # nextc-claude
 
-A Claude Code marketplace of 16 plugins (skills, agents, hooks, seven small mods and a retired one) and the shared rules that `nextc-core` installs. What each plugin ships, the repository layout, the dependencies, the pipeline and the rules list are in [docs/plugins.md](docs/plugins.md); install steps are in the [README](README.md).
+A Claude Code marketplace of 15 plugins (skills, agents, hooks and seven small mods) and the shared rules that `nextc-core` installs. What each plugin ships, the repository layout, the dependencies, the pipeline and the rules list are in [docs/plugins.md](docs/plugins.md); install steps are in the [README](README.md).
 
 ## Keep plugins project-agnostic
 
@@ -42,7 +42,7 @@ This repo has no CI, so these checks are the gate. Run them after the last edit 
 |---|---|
 | Anything | `node --test 'tests/*.test.mjs'` and `node nextc-claude-toolbox/scripts/validate.js` |
 | A plugin (`nextc-*/`) | `claude plugin validate ./<plugin>` for each plugin touched |
-| A mod (`nextc-context`, `nextc-agents`, `nextc-runs`, `nextc-board`, `nextc-critical`, `nextc-turn`, `nextc-replay`, and the retired `nextc-hud`) | `claude plugin test ./<mod>` for each mod touched (it also type-checks the mod through `claude plugin validate ./<mod>`) |
+| A mod (`nextc-context`, `nextc-agents`, `nextc-runs`, `nextc-board`, `nextc-critical`, `nextc-turn`, `nextc-replay`) | `claude plugin test ./<mod>` for each mod touched (it also type-checks the mod through `claude plugin validate ./<mod>`) |
 | `.claude-plugin/marketplace.json` or a `plugin.json` | `claude plugin validate .` |
 | `rules/nextc-claude/` | The rule evals for the changed rule's cases (`node rules-evals/run.mjs --cases <names>`). They cost model calls: say what the run will cost and that it is running. A full pass needs the user's go-ahead. |
 

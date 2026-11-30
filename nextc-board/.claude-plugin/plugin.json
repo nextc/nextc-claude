@@ -1,6 +1,6 @@
 {
   "name": "nextc-board",
-  "version": "1.11.5",
+  "version": "1.11.6",
   "description": "Where the project stands, read from the project's own files: a /nextc-board pane with overview, tasks and quality tabs, and a # typeahead of open tasks from docs/tasks.md. Reads files only; no row.",
   "author": {
     "name": "nextc"

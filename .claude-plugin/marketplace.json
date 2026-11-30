@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Workflow pipelines, product exploration, project scaffolding, Flutter tooling, and ASO optimization for Claude Code.",
-    "version": "1.11.5",
+    "version": "1.11.6",
     "repository": "https://github.com/nextc/nextc-claude"
   },
   "plugins": [
@@ -97,12 +97,6 @@
       "name": "nextc-replay",
       "source": "./nextc-replay",
       "description": "Step through the last turn's file edits one diff at a time. Based on replay-theater from anthropics/claude-code-playground (Apache-2.0).",
-      "category": "mods"
-    },
-    {
-      "name": "nextc-hud",
-      "source": "./nextc-hud",
-      "description": "Retired: split into seven mods (nextc-context, nextc-agents, nextc-runs, nextc-board, nextc-critical, nextc-turn, nextc-replay). A tombstone that points to them; uninstall it.",
       "category": "mods"
     }
   ]

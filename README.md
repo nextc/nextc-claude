@@ -23,7 +23,6 @@ Claude Code marketplace — workflow pipelines, product exploration, project sca
 | **nextc-critical** | `/nextc-critical` (mod) | After a turn that changed code, one small model call names the files with critical logic; unreviewed ones show in a row and one follow-up asks for the critical-reviewer, filled into the prompt box by default. `claude plugin install nextc-critical@nextc-claude` |
 | **nextc-turn** | `/nextc-lesson` (mod) | Under each answer: what the turn used, whether the code was checked after the last edit (display only), and an offer to save a correction as a lesson. `claude plugin install nextc-turn@nextc-claude` |
 | **nextc-replay** | `/nextc-replay` (mod) | Step through the last turn's file edits one diff at a time. Based on replay-theater from anthropics/claude-code-playground (Apache-2.0); `claude plugin install nextc-replay@nextc-claude` |
-| **nextc-hud** | `/hud` (retired) | Tombstone for one release: the old all-in-one mod was split into the seven mods above. It shows one toast per session start and `/hud` lists what replaced what. Remove it with `claude plugin uninstall nextc-hud@nextc-claude` |
 
 ## Recommended Installation
 
@@ -40,6 +39,20 @@ claude plugin install nextc-core@nextc-claude
 claude plugin install nextc-ecc@nextc-claude
 
 ```
+
+The mods are optional and each is installed on its own; pick the ones you want (they need Claude Code 2.1.323 or later):
+
+```bash
+claude plugin install nextc-context@nextc-claude    # context row: usage, cost, limits, per-turn chart
+claude plugin install nextc-agents@nextc-claude     # agents pane (/nextc-crew)
+claude plugin install nextc-runs@nextc-claude       # autopilot and build monitors, done chime
+claude plugin install nextc-board@nextc-claude      # project pane and # task typeahead
+claude plugin install nextc-critical@nextc-claude   # critical-review check
+claude plugin install nextc-turn@nextc-claude       # proof, used and lesson lines under each answer
+claude plugin install nextc-replay@nextc-claude     # step through the last turn's edits
+```
+
+Had the old `nextc-hud` installed? It was split into these mods and removed from the marketplace: run `claude plugin uninstall nextc-hud@nextc-claude` first, or its row doubles the new one.
 
 That is all a teammate needs. `nextc-core` installs the shared rules itself: at the start of a session it copies them into `~/.claude/rules/nextc-claude` (and their references into `~/.claude/nextc-claude-references`) and refreshes them when the plugin updates. Claude Code loads them by itself from the next session; in the session that installs or updates them, Claude is asked to read them first, so they apply there too (subagents started in that one session excepted). It never overwrites a rule file you edited, and `install_rules` in `/config` turns it off.
 
@@ -235,7 +248,7 @@ No store keys are needed. Optionally you can give a path or env-var name for an 
 
 ```
 nextc-claude/                         (marketplace root)
-├── .claude-plugin/marketplace.json   (lists 16 plugins)
+├── .claude-plugin/marketplace.json   (lists 15 plugins)
 ├── nextc-core/rules/nextc-claude/    (16 rules, installed by nextc-core at session start; about 35.8 KB always loaded; rules/ at the root links here)
 ├── nextc-core/rules-references/      (long-form rule references, installed to ~/.claude/nextc-claude-references; read on demand)
 ├── rules-evals/                      (before/after behavioral evals and automated rule tuning; costs model calls)
@@ -257,8 +270,7 @@ nextc-claude/                         (marketplace root)
 ├── nextc-board/                      (mod: 1 hooks module, /nextc-board)
 ├── nextc-critical/                   (mod: 1 hooks module, /nextc-critical)
 ├── nextc-turn/                       (mod: 1 hooks module, /nextc-lesson)
-├── nextc-replay/                     (mod: 1 hooks module, /nextc-replay)
-└── nextc-hud/                        (retired tombstone, 1 hooks module, /hud)
+└── nextc-replay/                     (mod: 1 hooks module, /nextc-replay)
 ```
 
 ### Rules (16, shared across all plugins)

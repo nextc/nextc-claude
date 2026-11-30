@@ -5,7 +5,7 @@ What each plugin ships (skills with their arguments, agents, hooks and options),
 ## Structure
 
 ```
-.claude-plugin/marketplace.json   — Marketplace manifest (16 plugins)
+.claude-plugin/marketplace.json   — Marketplace manifest (15 plugins)
 nextc-core/                       — Development workflows and the shared rules (11 skills, 2 agents, 2 hooks; scripts/ = autopilot launcher, ask-level.mjs, install-rules.mjs; options `ask_level`, `install_rules`)
 nextc-product/                    — Product exploration and review against the memo's criteria (3 skills, 4 agents; scripts/ = evidence-check.mjs, review-check.mjs; evals/)
 nextc-project-kickoff/            — Project scaffolding (2 skills, 1 agent; scripts/ = state, coverage, pub/UPM checks; evals/)
@@ -21,7 +21,6 @@ nextc-board/                      — Mod: project pane and `#` task typeahead (
 nextc-critical/                   — Mod: critical-review check and follow-up (1 hooks module; `claude plugin test ./nextc-critical`)
 nextc-turn/                       — Mod: used line, proof line and lesson offer under each answer (1 hooks module; `claude plugin test ./nextc-turn`)
 nextc-replay/                     — Mod: replay of the last turn's edits, based on Apache-2.0 upstream code (1 hooks module; `claude plugin test ./nextc-replay`)
-nextc-hud/                        — Retired tombstone of the old all-in-one mod (1 hooks module; `claude plugin test ./nextc-hud`)
 .claude/skills/release/           — Project-local `/release` skill (this repo only; not shipped by any plugin): checks, bump, release log, commit, push, plugin update
 scripts/bump-version.mjs          — Sets one version across the marketplace and every plugin manifest (release step; `--dry-run` lists the files); refuses a version that is not higher, or manifests whose versions are out of sync, unless `--force`
 nextc-core/rules/nextc-claude/    — Shared rules (16 rules; shipped inside nextc-core, which installs them into ~/.claude/rules/nextc-claude at session start; `rules/` at the root is a link to this folder, so older paths still work; about 35.8 KB always loaded, skill-authoring only when editing skills/agents)
@@ -45,7 +44,7 @@ Eval cases live in `<plugin>/evals/` and use invented products only. Cases built
 | **fastlane-ios-signing** (`setup-ios-signing.sh`, optional, not a plugin) | `nextc-project-kickoff` (`/flutter-kickoff` offers to run it after scaffolding; `--ios-signing <team>` runs it unasked), `nextc-flutter` (`/flutter-build` uses the `ios/fastlane/Fastfile` it writes) | Found via `$IOS_SIGNING_SETUP_SCRIPT`, `~/.fastlane-nextc/setup-ios-signing.sh` or `PATH`; otherwise the kickoff asks for the path or skips. Its config lives in `~/.fastlane-nextc/config/teams.json` (`$IOS_SIGNING_CONFIG`) |
 | **dart-flutter** (official, optional) | `nextc-project-kickoff` (`/flutter-kickoff` offers it) | Dart/Flutter MCP server (analyzer, tests, runtime inspection), Flutter skills, a11y agent. Install: `claude plugin marketplace add flutter/agent-plugins` then `claude plugin install dart-flutter@dart-flutter` (source: docs.flutter.dev/ai/get-started) |
 
-No plugin declares a minimum Claude Code version (`engines`) except the mods (`nextc-context`, `nextc-agents`, `nextc-runs`, `nextc-board`, `nextc-critical`, `nextc-turn`, `nextc-replay`) and the retired `nextc-hud`, which need 2.1.323 or later. `nextc-core`'s `ask_level` option uses a fixed list of choices, which needs Claude Code 2.1.271 or later to load.
+No plugin declares a minimum Claude Code version (`engines`) except the mods (`nextc-context`, `nextc-agents`, `nextc-runs`, `nextc-board`, `nextc-critical`, `nextc-turn`, `nextc-replay`), which need 2.1.323 or later. `nextc-core`'s `ask_level` option uses a fixed list of choices, which needs Claude Code 2.1.271 or later to load.
 
 ## Plugins
 
@@ -182,7 +181,7 @@ Five earlier hooks were removed after measurement showed they did nothing useful
 
 ### The mods
 
-Seven mods replace the old `nextc-hud` plugin. Each is TypeScript that runs inside Claude Code 2.1.323 or later, does one job, works alone (no dependency on another plugin), keeps its state in the session only (nothing is persisted), draws nothing where no surface exists (`claude -p`, the SDK) and raises no toast except where named. None denies, rewrites or approves a tool call. Helper files shared by several mods are copied into each mod's `hooks/kit/`; `tests/mod-kit.test.mjs` fails when the copies differ. Each mod's own README holds the detail. If the old `nextc-hud` is installed, uninstall it first with `claude plugin uninstall nextc-hud@nextc-claude`.
+Seven mods replace the old `nextc-hud` plugin, which was removed from the marketplace (anyone who still has it installed uninstalls it with `claude plugin uninstall nextc-hud@nextc-claude`). Each is TypeScript that runs inside Claude Code 2.1.323 or later, does one job, works alone (no dependency on another plugin), keeps its state in the session only (nothing is persisted), draws nothing where no surface exists (`claude -p`, the SDK) and raises no toast except where named. None denies, rewrites or approves a tool call. Helper files shared by several mods are copied into each mod's `hooks/kit/`; `tests/mod-kit.test.mjs` fails when the copies differ. Each mod's own README holds the detail. If the old `nextc-hud` is installed, uninstall it first with `claude plugin uninstall nextc-hud@nextc-claude`.
 
 #### nextc-context
 
@@ -239,11 +238,6 @@ Seven mods replace the old `nextc-hud` plugin. Each is TypeScript that runs insi
 - **Option:** `hint` (false): a one-line hint with a Replay button from the end of a turn with edits until the next turn starts.
 - **Row:** the hint only, when `hint` is on.
 - **Reads and writes:** reads a file once before `Write` replaces it; writes nothing. Licence Apache-2.0: based on `replay-theater` from anthropics/claude-code-playground (`LICENSE`, `NOTICE.md`).
-
-### nextc-hud (retired)
-
-A tombstone kept for one release: no features and no options. It raises one toast per session start where a screen draws, and `/hud` prints which mod replaced what.
-Uninstall it with `claude plugin uninstall nextc-hud@nextc-claude`.
 
 ## Pipeline
 

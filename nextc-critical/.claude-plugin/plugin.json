@@ -1,6 +1,6 @@
 {
   "name": "nextc-critical",
-  "version": "1.11.5",
+  "version": "1.11.6",
   "description": "After a turn that changed code, one small model call names the files with critical logic (auth, payments, user data, secrets, concurrency, schema); unreviewed ones show in a row and one follow-up asks for the critical-reviewer, filled into an empty prompt box by default. Never runs in claude -p or autopilot runs.",
   "author": {
     "name": "nextc"

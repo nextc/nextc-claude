@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const MODS = ['nextc-context', 'nextc-agents', 'nextc-runs', 'nextc-board', 'nextc-critical', 'nextc-turn', 'nextc-replay'];
-const NAMED = [...MODS, 'nextc-hud'];
+const NAMED = [...MODS];
 
 const walk = (dir) => {
   if (!fs.existsSync(dir)) return [];

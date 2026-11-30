@@ -1,5 +1,21 @@
 # Release Log
 
+## v1.11.6 (2026-11-30)
+
+**`nextc-hud` is gone from the marketplace. Uninstall it and install the mods you want.** Run `claude plugin uninstall nextc-hud@nextc-claude`; a copy left installed is no longer updated, and its row would double the new one. Then install the mods you want. Each is optional and needs Claude Code 2.1.323 or later:
+
+```bash
+claude plugin install nextc-context@nextc-claude    # context row: usage, cost, limits, per-turn chart
+claude plugin install nextc-agents@nextc-claude     # agents pane
+claude plugin install nextc-runs@nextc-claude       # autopilot and build monitors, done chime
+claude plugin install nextc-board@nextc-claude      # project pane and # task typeahead
+claude plugin install nextc-critical@nextc-claude   # critical-review check
+claude plugin install nextc-turn@nextc-claude       # proof, used and lesson lines under each answer
+claude plugin install nextc-replay@nextc-claude     # step through the last turn's edits
+```
+
+The same list is in the README's install section. Nothing else changed since v1.11.5.
+
 ## v1.11.5 (2026-11-30)
 
 **`nextc-hud` is split into seven small mods. Uninstall it and install the ones you want.** After updating, run `claude plugin uninstall nextc-hud@nextc-claude`, then `claude plugin install <mod>@nextc-claude` for each mod you want. Until you uninstall it, `nextc-hud` has no features and shows one toast per session saying the same.

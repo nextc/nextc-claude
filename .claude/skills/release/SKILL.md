@@ -23,7 +23,7 @@ Run all of these and report each with its result. Any failure stops here.
 git status --short                       # what will be released; untracked files included
 node --test 'tests/*.test.mjs'
 node nextc-claude-toolbox/scripts/validate.js
-for p in nextc-context nextc-agents nextc-runs nextc-board nextc-critical nextc-turn nextc-replay nextc-hud; do claude plugin test "./$p"; done
+for p in nextc-context nextc-agents nextc-runs nextc-board nextc-critical nextc-turn nextc-replay; do claude plugin test "./$p"; done
 claude plugin validate .
 for p in nextc-*/; do claude plugin validate "./$p"; done
 ```
