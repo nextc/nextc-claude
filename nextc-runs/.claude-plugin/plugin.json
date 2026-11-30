@@ -1,0 +1,45 @@
+{
+  "name": "nextc-runs",
+  "version": "1.11.5",
+  "description": "Long-running work: an autopilot run monitor (/nextc-autopilot-watch), the project runs that the build, explore, ASO and kickoff skills record (/nextc-runs), a line under build commands and one notice when something long finishes. Panes open only on a command; the one write is the STOP file, behind a confirm step.",
+  "author": {
+    "name": "nextc"
+  },
+  "license": "MIT",
+  "keywords": [
+    "mod",
+    "autopilot",
+    "monitor",
+    "builds"
+  ],
+  "engines": {
+    "claude-code": ">=2.1.323"
+  },
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "done_notice": {
+      "type": "string",
+      "title": "Done notice",
+      "description": "What happens when a long turn, a stretch of agent work, a project run or a watched autopilot run ends: a toast, a short chime (macOS only), both, or nothing.",
+      "default": "toast+sound",
+      "options": [
+        "toast+sound",
+        "toast",
+        "sound",
+        "off"
+      ]
+    },
+    "done_after_seconds": {
+      "type": "number",
+      "title": "A turn is long after (seconds)",
+      "description": "A turn or a stretch of agent work that took at least this long gets the done notice. From 10 to 3600; a smaller value counts as 10.",
+      "default": 60
+    },
+    "build_card": {
+      "type": "boolean",
+      "title": "Build card under a build command",
+      "description": "One dim line under a fastlane, flutter build, gradlew, xcodebuild or Unity batch-mode command: the build version and step from the buildlog, how long the command has run, and how it ended.",
+      "default": true
+    }
+  }
+}

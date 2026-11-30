@@ -1,0 +1,27 @@
+{
+  "name": "nextc-board",
+  "version": "1.11.5",
+  "description": "Where the project stands, read from the project's own files: a /nextc-board pane with overview, tasks and quality tabs, and a # typeahead of open tasks from docs/tasks.md. Reads files only; no row.",
+  "author": {
+    "name": "nextc"
+  },
+  "license": "MIT",
+  "keywords": [
+    "mod",
+    "project",
+    "tasks",
+    "docs"
+  ],
+  "engines": {
+    "claude-code": ">=2.1.323"
+  },
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "task_typeahead": {
+      "type": "boolean",
+      "title": "#task typeahead",
+      "description": "Typing # in the prompt box lists the open tasks from docs/tasks.md; taking one writes its text into the prompt.",
+      "default": true
+    }
+  }
+}

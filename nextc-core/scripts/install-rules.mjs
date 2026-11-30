@@ -20,8 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 // EXTERNAL: setup-rules.sh links the same two destinations for a developer checkout.
 // EXTERNAL: the rule files cite their references as ~/.claude/nextc-claude-references/<file>,
-// and nextc-hud reads agents-roster.md from there, so the references always go under
-// ~/.claude, also for a person who moved the config dir with CLAUDE_CONFIG_DIR.
+// so the references always go under ~/.claude, also for a person who moved the config dir with CLAUDE_CONFIG_DIR.
 export const TARGETS = [
   { src: 'rules/nextc-claude', base: 'config', dest: ['rules', 'nextc-claude'] },
   { src: 'rules-references', base: 'home', dest: ['nextc-claude-references'] },

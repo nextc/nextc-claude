@@ -1,0 +1,27 @@
+{
+  "name": "nextc-replay",
+  "version": "1.11.5",
+  "description": "Step through the last turn's file edits one diff at a time (/nextc-replay). Based on replay-theater from anthropics/claude-code-playground (Apache-2.0).",
+  "author": {
+    "name": "nextc"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "mod",
+    "replay",
+    "diff",
+    "edits"
+  ],
+  "engines": {
+    "claude-code": ">=2.1.323"
+  },
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "hint": {
+      "type": "boolean",
+      "title": "Replay hint after a turn with edits",
+      "description": "Show a one-line hint with a Replay button from the end of a turn that edited files until the next turn starts. /nextc-replay works either way.",
+      "default": false
+    }
+  }
+}

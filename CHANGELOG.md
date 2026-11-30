@@ -2,6 +2,48 @@
 
 All notable changes to nextc-claude are documented here, grouped by date.
 
+## 2026-11-30
+
+`nextc-hud` (one crowded row, a `/hud` command with 16 subcommands, 30 options) is split into seven mods that each do one job, stay silent unless they have something to say, and work alone. Update path: install the mods you want with `claude plugin install <mod>@nextc-claude`, then run `claude plugin uninstall nextc-hud@nextc-claude`. Options are not carried over.
+
+### Added
+- **Seven mods, each with its own README, tests and `userConfig`, all needing Claude Code 2.1.323 or later and with no dependency on another plugin.**
+  - `nextc-context` (`/nextc-ctx [on|off|compact|handoff [write]]`; options `row`, `heavy_percent`, `act_percent`, `heavy_tokens`, `auto_handoff`): the context row with a forecast icon, a chart of the last 12 turn-end readings and the change since the last turn, the prepared Compact and Fresh start actions, and the handoff file written once at act now.
+  - `nextc-agents` (`/nextc-crew [off]`, no options): the agents pane and one summary row while agents exist.
+  - `nextc-runs` (`/nextc-autopilot-watch [run-id|list|off]`, `/nextc-runs [watch [kind]|off]`; options `done_notice`, `done_after_seconds`, `build_card`): the autopilot monitor with its Stop button, the project run monitor, the build card and one done notice with one chime.
+  - `nextc-board` (`/nextc-board [overview|tasks|quality|off]`; option `task_typeahead`): the project pane from the project's own files, and the `#` typeahead.
+  - `nextc-critical` (`/nextc-critical`; options `check`, `followup`, `paths`, `model`): the critical-review check, its row and its one follow-up.
+  - `nextc-turn` (`/nextc-lesson [off]`; options `used_line`, `proof_line`, `lesson_offer`, `verify_commands`): the proof, used and lesson lines under each answer, with no band row.
+  - `nextc-replay` (`/nextc-replay`; option `hint`, default off): steps through the last turn's file edits one diff at a time. It is the `replay-theater` mod from anthropics/claude-code-playground (commit `569c5283d9a0a7ee7938df85bb32e4f48cbb8c86`), licensed Apache-2.0 as a whole, with `LICENSE` and a `NOTICE.md` listing what was changed (the `$.state` atoms, `e.props`, edits recorded only after a successful call, at most 12 drawn lines per step, the hint hiding when the next turn starts, neutral colours).
+- **`nextc-context/hooks/lib/weather.ts`** is adapted from the `token-weather` mod of the same upstream repository and is the one Apache-2.0 file in an otherwise MIT plugin (`LICENSE-APACHE-2.0.txt`, `NOTICE.md`). It keeps upstream's copyright and SPDX lines; the icon now follows the row's own level instead of five fixed bands.
+- **`tests/mod-kit.test.mjs`:** the helper files the mods share are copied into each mod's `hooks/kit/` (plugins cannot share modules); the test fails when the copies differ, when a kit file names a mod, when a mod imports from another plugin's folder, or when a mod's `plugin` literal is not its own folder name. `nextc-critical` and `nextc-runs` carry `tests/kit.test.ts`, which exercises the kit through the engine's test kit.
+- The seven mods are listed in `.claude-plugin/marketplace.json` at the marketplace's current version, and `docs/plugins.md` has one short section per mod.
+
+### Changed
+- **The critical follow-up now defaults to `fill`.** The old `critical_followup: auto` followed `nextc-core`'s `ask_level` and, at `less`, sent a message by itself. In `nextc-critical` the request goes into an empty prompt box and nothing is sent; `send` is an explicit opt-in that submits one message per prompt of the person's (falling back to `fill` without a grant), and the `auto` value and the `ask_level` read are gone. The `ask_level` sentence about the follow-up was removed from `docs/plugins.md`.
+- **Quiet defaults.** No pane opens by itself (a pane opens only on its command), the context row raises no toast at heavy, act now or the third compaction (the row's colour and buttons carry the signal), the autopilot monitor raises only a `stale` toast, and the done notice is one option with one owner.
+- **The proof line is display only.** `nextc-turn` shows whether the code was checked and never fills or sends a prompt for proof; `nextc-ecc`'s proof gate is what asks. `tests/proof-gate.test.mjs` now compares the gate's patterns with `nextc-turn/hooks/lib/proof.ts` and `nextc-turn/hooks/kit/edits.ts`, and checked that a one-pattern change in `nextc-turn` fails it. The comments in `nextc-ecc/hooks/scripts/proof-gate.js` and `nextc-ecc/hooks/README.md` no longer say a mod reads the gate's ledger (`~/.claude/nextc-proof-gate/`, path unchanged; only the hook and its tests read it).
+- **Commands are prefixed `nextc-`:** `/nextc-ctx`, `/nextc-crew`, `/nextc-runs`, `/nextc-autopilot-watch`, `/nextc-board`, `/nextc-critical`, `/nextc-lesson`, `/nextc-replay`. `nextc-core`'s `autopilot` skill and the README name `/nextc-autopilot-watch` and `nextc-runs`.
+- **Separate mods mean more rows in busy sessions** (context plus the replay hint between turns; up to five with agents, a live run, waiting critical files and edits to replay) instead of one crowded row; uninstalling a mod removes its row.
+- `nextc-core/scripts/install-rules.mjs` comment loses its second reason (the old mod reading `agents-roster.md`); `README.md`, `docs/plugins.md` (structure, plugin count, the `engines` sentence), `CLAUDE.md` (plugin count 16, the proof-pattern line, the gate table) and `.claude/skills/release/SKILL.md` (tests every mod) updated to match.
+
+- **After critical-reviewer (Fable, FIX FIRST) the split mods were hardened** (each with tests):
+  - `nextc-context`: the handoff writer refuses to write when `.claude/`, `handoff.md` or `handoff.prev.md` is a symbolic link or resolves outside the project (checked with `$.fs.stat(..., { resolve: true })` before any write), writes under the project root instead of the current folder, keeps the person's own earlier handoff in `.prev.md` when it writes a second time, and fills `/clear` only once the file it just wrote is up to date.
+  - `nextc-critical`: `/nextc-critical`'s text, which the model also reads, no longer carries the check's reason or file names with unusual characters (they are counted); the reason is shown to the person as a toast.
+  - `nextc-turn`: lesson capture also refuses prompts holding Slack, Stripe, GitHub, Google or AWS key prefixes, `user:pass@` URLs, Bearer tokens and long token-like runs.
+  - `nextc-runs`: a Stop press writes `STOP` only for the run the question named (a refresh racing a switch of watched run can no longer mix them), and text from an autopilot `status.json` is cleaned and bounded before it is drawn.
+  - `nextc-replay`: bidi and zero-width characters are stripped from drawn diff lines.
+
+- **Checked on a real terminal (Claude Code 2.1.332), `nextc-context` only:** the row draws `☀ ctx 7% (69k of 1M) · ~$0.33 est · +124 last turn · wk 87% · ██`, survives a hot reload, and shows the delta and chart from the second reply. Two defects it showed are fixed: the row no longer appears before any context reading (a fresh session's cost of 0 counted as one), and the weather icons carry U+FE0E so a terminal that draws ☀ as a two-cell emoji no longer covers the space after it; the shared row fitter (`hooks/kit/row.ts`, all four copies) now counts terminal cells instead of string length so that selector takes no room. The other six mods are not yet checked on screen.
+
+### Removed
+- **Options not carried over, by design:** `always_on_row` (now `nextc-context` `row`), `auto_watch`, `auto_agents`, `review_reminder`, `critical_followup` (now `followup`, default `fill`), `proof_check`, `proof_followup`, `show_proof_line` (now `proof_line`), `upload_warning`, `lesson_capture` (now `lesson_offer`), `auto_handoff_max_tokens` and `act_compactions` (now constants, 400,000 and 3), `done_toasts` and `done_sound` (now `done_notice`), `cost_history`, `coach_toasts`, `toasts_when_hidden`, `show_used_line` (now `used_line`), `autopilot_toasts`. Values set under the old plugin are not migrated.
+- **Features dropped:** `/hud usage`, `advise`, `costs`, `proof`, `status` and `coach`, the session history store, the build warning toast, the proof and critical-review toasts, the threshold toasts, the panes that opened by themselves, the proof follow-up, and the project pane's session-live lines (unreviewed files, proof state, live run step, agents working, the week's cost). The board shows only what the project's files say.
+- **`nextc-hud`'s code and its 168 tests** (`hooks/lib/`, `monitor.ts`, `projects.ts`, `sounds/`, `types/`, seven test files); the logic moved to the mods, and `tests/tombstone.test.tsx` replaces the tests.
+
+### Deprecated
+- **`nextc-hud` is a tombstone for one release:** no options and no features; one toast per session start where a screen draws, and `/hud` prints the old-to-new table. It also no longer registers `/autopilot-watch`, so it cannot clash with `nextc-runs`. It is removed in the release after, and each mod's README says to uninstall it first with `claude plugin uninstall nextc-hud@nextc-claude`.
+
 ## 2026-11-29
 
 ### Changed

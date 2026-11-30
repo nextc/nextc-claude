@@ -1,0 +1,45 @@
+{
+  "name": "nextc-turn",
+  "version": "1.11.5",
+  "description": "Under each answer: what the turn used (skills and subagents), whether the code was checked after the last edit, and an offer to save a correction as a lesson with /nextc-lesson. Display only; no band row and nothing is sent.",
+  "author": {
+    "name": "nextc"
+  },
+  "license": "MIT",
+  "keywords": [
+    "mod",
+    "proof",
+    "lesson",
+    "skills"
+  ],
+  "engines": {
+    "claude-code": ">=2.1.323"
+  },
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "used_line": {
+      "type": "boolean",
+      "title": "Show the 'used this turn' line",
+      "description": "Under each answer, one line naming the skills and subagents that turn used. Nothing is shown for a turn that used neither.",
+      "default": true
+    },
+    "proof_line": {
+      "type": "boolean",
+      "title": "Show the proof line",
+      "description": "Under each answer, one line saying whether the code was checked (analyzer, type check, tests) after the last edit. Off also stops the tracking.",
+      "default": true
+    },
+    "lesson_offer": {
+      "type": "boolean",
+      "title": "Offer to save a correction as a lesson",
+      "description": "When a prompt reads like a correction (no, ... / you should ...), one dim line under the answer names /nextc-lesson, which puts a /learn-eval request in the prompt box.",
+      "default": true
+    },
+    "verify_commands": {
+      "type": "string",
+      "title": "Extra check commands",
+      "description": "A regular expression matching this project's own check commands (for example a custom validate script), counted as a check besides the built-in analyzers and test runners. Empty adds none.",
+      "default": ""
+    }
+  }
+}

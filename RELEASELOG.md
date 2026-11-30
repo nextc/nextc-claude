@@ -1,5 +1,20 @@
 # Release Log
 
+## v1.11.5 (2026-11-30)
+
+**`nextc-hud` is split into seven small mods. Uninstall it and install the ones you want.** After updating, run `claude plugin uninstall nextc-hud@nextc-claude`, then `claude plugin install <mod>@nextc-claude` for each mod you want. Until you uninstall it, `nextc-hud` has no features and shows one toast per session saying the same.
+- `nextc-context`: the context row, with a weather icon, a per-turn chart and the last-turn change, plus the Compact and Fresh start buttons (`/nextc-ctx`).
+- `nextc-agents`: the agents pane (`/nextc-crew`).
+- `nextc-runs`: autopilot and build monitors and the done chime (`/nextc-runs`, `/nextc-autopilot-watch`).
+- `nextc-board`: the project pane and the `#` task typeahead (`/nextc-board`).
+- `nextc-critical`: the critical-review check (`/nextc-critical`).
+- `nextc-turn`: the proof, used and lesson lines under each answer (`/nextc-lesson`).
+- `nextc-replay`: step through the last turn's edits (`/nextc-replay`), adapted from Anthropic's claude-code-playground (Apache-2.0).
+
+**Quieter by default.** No pane opens by itself. Crossing a context threshold raises no toast. The critical-review request is put in the prompt box instead of being sent. Each mod's row is hidden until it has something to say.
+
+**What you lose.** `/hud usage`, `/hud advise`, `/hud costs` and the session history behind them are gone. Your old HUD option values are not carried over, so the mods start from their defaults.
+
 ## v1.11.4 (2026-11-29)
 
 **Fewer agents, and the Fable agents cost about half as much.** `planner`, `architect` and `product-collision-analyst` now run at effort `high` instead of `xhigh`: in the plugins' own evals they scored the same or better for about half the cost. Six agents became something simpler. `ui-ux-developer` and `a11y-architect` are now the skills `design-implementation` and `/accessibility`. `/flutter-build` runs the Android build itself. `/unity-build` copies `BuildScript.cs` from its own templates, only when the file is missing. `/opensource-pipeline` does its packaging itself. `build-error-resolver` is gone: build errors are fixed directly. That leaves 18 agents instead of 24. If you spawned any of the removed agents by name, use the skill or build step that replaced it.

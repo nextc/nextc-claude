@@ -5,7 +5,7 @@ What each plugin ships (skills with their arguments, agents, hooks and options),
 ## Structure
 
 ```
-.claude-plugin/marketplace.json   — Marketplace manifest (9 plugins)
+.claude-plugin/marketplace.json   — Marketplace manifest (16 plugins)
 nextc-core/                       — Development workflows and the shared rules (11 skills, 2 agents, 2 hooks; scripts/ = autopilot launcher, ask-level.mjs, install-rules.mjs; options `ask_level`, `install_rules`)
 nextc-product/                    — Product exploration and review against the memo's criteria (3 skills, 4 agents; scripts/ = evidence-check.mjs, review-check.mjs; evals/)
 nextc-project-kickoff/            — Project scaffolding (2 skills, 1 agent; scripts/ = state, coverage, pub/UPM checks; evals/)
@@ -14,13 +14,20 @@ nextc-unity/                      — Unity build (1 skill)
 nextc-aso/                        — ASO (3 skills, 3 agents; scripts/ = store lookup, limits, state; references/; evals/)
 nextc-ecc/                        — Core agents + quality tools (15 skills, 7 agents, 4 hooks; evals/ for the planner, architect and code-reviewer)
 nextc-claude-toolbox/             — Utility toolkit (4 skills; scripts/validate.js)
-nextc-hud/                        — Mod: always-on session row and coach, build/pipeline/autopilot monitor, agents pane, critical-review check, proof tracker, project pane, usage and model advice, lesson capture, handoff writer, build card, done notice, # typeahead, session history, "used this turn" line (1 hooks module, no skills or agents; tests run with `claude plugin test ./nextc-hud`)
+nextc-context/                    — Mod: the context row, Compact and Fresh start actions, handoff at act now (1 hooks module; `claude plugin test ./nextc-context`)
+nextc-agents/                     — Mod: agents pane and summary row (1 hooks module; `claude plugin test ./nextc-agents`)
+nextc-runs/                       — Mod: autopilot and project run monitors, build card, done notice (1 hooks module; `claude plugin test ./nextc-runs`)
+nextc-board/                      — Mod: project pane and `#` task typeahead (1 hooks module; `claude plugin test ./nextc-board`)
+nextc-critical/                   — Mod: critical-review check and follow-up (1 hooks module; `claude plugin test ./nextc-critical`)
+nextc-turn/                       — Mod: used line, proof line and lesson offer under each answer (1 hooks module; `claude plugin test ./nextc-turn`)
+nextc-replay/                     — Mod: replay of the last turn's edits, based on Apache-2.0 upstream code (1 hooks module; `claude plugin test ./nextc-replay`)
+nextc-hud/                        — Retired tombstone of the old all-in-one mod (1 hooks module; `claude plugin test ./nextc-hud`)
 .claude/skills/release/           — Project-local `/release` skill (this repo only; not shipped by any plugin): checks, bump, release log, commit, push, plugin update
 scripts/bump-version.mjs          — Sets one version across the marketplace and every plugin manifest (release step; `--dry-run` lists the files); refuses a version that is not higher, or manifests whose versions are out of sync, unless `--force`
 nextc-core/rules/nextc-claude/    — Shared rules (16 rules; shipped inside nextc-core, which installs them into ~/.claude/rules/nextc-claude at session start; `rules/` at the root is a link to this folder, so older paths still work; about 35.8 KB always loaded, skill-authoring only when editing skills/agents)
 nextc-core/rules-references/      — Long-form rule references, installed into ~/.claude/nextc-claude-references and read on demand (`rules-references/` at the root is a link here) (kept out of ~/.claude/rules/ because every .md there loads); agents-roster.md is the validator's model/effort source
 rules-evals/                      — Before/after behavioral evals for rule changes (`node rules-evals/run.mjs`, 28 cases) and propose/probe/select rule tuning (`tune.mjs`, lessons in `LESSONS.md`); both cost model calls, ask first
-tests/                            — Tests for the repo's hook, launcher and plugin scripts (`node --test 'tests/*.test.mjs'`, no install, no model calls); kept outside the plugins so they don't ship. Covers: autopilot, the ask-level hook, the rules installer, the ecc hooks (block-no-verify, config-protection, pre-commit-quality, proof-gate, with a check that the gate's patterns match nextc-hud's), nextc-flutter's upload-guard, setup-rules, the validator, the rule eval cases against the rule headings, kickoff scripts, evidence-check, review-check, the ASO scripts (store lookup, limits, state, App Store Connect), bump-version
+tests/                            — Tests for the repo's hook, launcher and plugin scripts (`node --test 'tests/*.test.mjs'`, no install, no model calls); kept outside the plugins so they don't ship. Covers: autopilot, the ask-level hook, the rules installer, the ecc hooks (block-no-verify, config-protection, pre-commit-quality, proof-gate, with a check that the gate's patterns match nextc-turn's), the mods' shared kit files (identical copies, no mod named, no import across plugins), nextc-flutter's upload-guard, setup-rules, the validator, the rule eval cases against the rule headings, kickoff scripts, evidence-check, review-check, the ASO scripts (store lookup, limits, state, App Store Connect), bump-version
 settings/user-settings.json       — Default model and advisor (`model: opus`, `advisorModel: fable`), build allow rules, ask rules (destructive git/rm, push, sudo), deny rules (project secrets, signing keys anywhere, home-folder credentials, force pushes), auto mode exceptions; merged into ~/.claude/settings.json by setup-rules.sh
 setup-rules.sh                    — For people working on this repo: links rules and references from the checkout into ~/.claude/ (live edits), which the plugin's installer then leaves alone; also merges settings/user-settings.json (allow/ask/deny, needs jq) and sets `model` and `advisorModel` once per machine where unset (recorded in ~/.claude/nextc-claude-setup.json so a later run never switches an advisor back on; `--skip-model` declines); `--check` reports drift and changes nothing; `--skip-git-hooks`; idempotent
 ```
@@ -38,7 +45,7 @@ Eval cases live in `<plugin>/evals/` and use invented products only. Cases built
 | **fastlane-ios-signing** (`setup-ios-signing.sh`, optional, not a plugin) | `nextc-project-kickoff` (`/flutter-kickoff` offers to run it after scaffolding; `--ios-signing <team>` runs it unasked), `nextc-flutter` (`/flutter-build` uses the `ios/fastlane/Fastfile` it writes) | Found via `$IOS_SIGNING_SETUP_SCRIPT`, `~/.fastlane-nextc/setup-ios-signing.sh` or `PATH`; otherwise the kickoff asks for the path or skips. Its config lives in `~/.fastlane-nextc/config/teams.json` (`$IOS_SIGNING_CONFIG`) |
 | **dart-flutter** (official, optional) | `nextc-project-kickoff` (`/flutter-kickoff` offers it) | Dart/Flutter MCP server (analyzer, tests, runtime inspection), Flutter skills, a11y agent. Install: `claude plugin marketplace add flutter/agent-plugins` then `claude plugin install dart-flutter@dart-flutter` (source: docs.flutter.dev/ai/get-started) |
 
-No plugin declares a minimum Claude Code version (`engines`) except `nextc-hud`. `nextc-core`'s `ask_level` option uses a fixed list of choices, which needs Claude Code 2.1.271 or later to load.
+No plugin declares a minimum Claude Code version (`engines`) except the mods (`nextc-context`, `nextc-agents`, `nextc-runs`, `nextc-board`, `nextc-critical`, `nextc-turn`, `nextc-replay`) and the retired `nextc-hud`, which need 2.1.323 or later. `nextc-core`'s `ask_level` option uses a fixed list of choices, which needs Claude Code 2.1.271 or later to load.
 
 ## Plugins
 
@@ -68,8 +75,6 @@ Option `ask_level` (in `/config`): `normal` (default) or `less`. It sets how muc
 | A request can be read two ways that lead to different work | Ask first | Pick the sensible reading and say which |
 | A real product or design choice | Ask when it comes up | One question for the whole task; keep working meanwhile |
 | A failed store upload in an invoked build skill, once diagnosed | Ask before the retry | Retry without asking |
-
-`nextc-hud` reads the same option: its two follow-up messages (asking for the critical review, asking for proof) are sent by the mod at `less` and put in the prompt box at `normal`, unless `critical_followup` or `proof_followup` is set to something other than `auto`.
 
 Option `install_rules` (on by default) and its hook (`scripts/install-rules.mjs`, at `SessionStart` with the `startup` matcher, so on a fresh start only, not on a resume, `/clear` or compaction): copies the rules and references this plugin ships into `~/.claude/rules/nextc-claude` and `~/.claude/nextc-claude-references`, and refreshes them when the plugin updates. Nobody links rules by hand any more. It writes a record of what it installed, never overwrites a file the person edited (and names it once), removes a rule it installed that is no longer shipped, leaves a folder linked to a checkout alone, and does not put an older copy's rules over a newer copy's. Rules go under the config dir (`CLAUDE_CONFIG_DIR` respected); references always go under `~/.claude`, the path the rules cite. Claude Code reads the rules folder before the hook runs, so newly written rules load by themselves only from the next session; for the session that wrote them the hook adds a note to the context asking Claude to read those files first (rules with `paths:` are left out), and a one-line message tells the person.
 
@@ -175,30 +180,70 @@ Five earlier hooks were removed after measurement showed they did nothing useful
 | writing-skills | `/writing-skills` | Author/revise a skill by pressure-testing it (TDD for skill docs). Adapted from obra/Superpowers. |
 | rules-distill | `/rules-distill` | Promote principles repeated across skills into rule files, with per-candidate approval. Adapted from affaan-m/ecc. |
 
-### nextc-hud
+### The mods
 
-A mod (TypeScript handlers that run inside Claude Code 2.1.323+). It never denies, rewrites or approves a tool call, never starts a compaction, makes no network request of its own and starts no processes. Three things go beyond observing, each optional: the critical-review check makes one small model call per turn that changed code; one follow-up message per prompt the user sends asks Claude for the review or for proof; and the handoff writer makes one model pass at "act now". It writes by path only an autopilot run's `STOP` file and the handoff (`.claude/handoff.md` and its `.prev` copy); its session history goes into the mod's own store (a JSON file Claude Code keeps for it), and its done chime is a file it ships, played by Claude Code.
+Seven mods replace the old `nextc-hud` plugin. Each is TypeScript that runs inside Claude Code 2.1.323 or later, does one job, works alone (no dependency on another plugin), keeps its state in the session only (nothing is persisted), draws nothing where no surface exists (`claude -p`, the SDK) and raises no toast except where named. None denies, rewrites or approves a tool call. Helper files shared by several mods are copied into each mod's `hooks/kit/`; `tests/mod-kit.test.mjs` fails when the copies differ. Each mod's own README holds the detail. If the old `nextc-hud` is installed, uninstall it first with `claude plugin uninstall nextc-hud@nextc-claude`.
 
-| Command | Purpose |
-|---------|---------|
-| always-on row | One row above the prompt in every interactive session: context used, compactions this session, session cost estimate, 5-hour and weekly rate-limit use, running and idle agents, and a summary of any live run. Turns "heavy" at 50% context or 200k tokens and "act now" at 80% or from the third compaction, with one toast per crossing. |
-| `/hud [status\|on\|off\|compact\|handoff\|coach\|runs\|watch\|agents\|project\|review\|proof\|costs\|usage\|advise\|lesson]` | Show or hide the row; `compact` and `handoff` fill a prepared `/strategic-compact` (or focused `/compact`) and `/session-handoff save` into an empty prompt box without sending; `runs` lists live project runs; `watch` opens a read-only pane for one; `agents` opens the agents pane. |
-| agents pane (`/hud agents`) | Every subagent and teammate: task, status, time running, tool calls, what it is doing now, and progress from its todo list or the team's shared task list. Opens by itself at the second working agent or for a team, collapses when all are done. |
-| critical-review check (`/hud review`) | After each turn that changed code, one small model call (Haiku) reads the changes and names the files with critical logic, judged by what the code does; a path pattern (`critical_paths`) is the floor a reply cannot remove. Files that no `critical-reviewer` pass has covered are shown in the row, and the mod sends one message asking Claude to run the reviewer (`critical_followup`: `auto` by default, which follows `nextc-core`'s `ask_level`: sent at `less`, put in the prompt box at `normal`; or `send`, `fill`, `off`; only a prompt the user sends allows one message, so it cannot loop). Only a reviewer that finishes with an answer clears them. Never runs in `claude -p` or autopilot runs, and never blocks. |
-| proof tracker (`/hud proof`) | Follows which checks (analyzers, type checks, linters, test runs) ran after the last code edit, with no model call. The row and a line under the answer say `checked · flutter analyze ✓`, `check failed · …` or `not checked`, built from the commands that ran (a piped, chained or backgrounded check is not counted as passing, and shell edits make a check stale); when code changed and nothing was checked the mod asks Claude to verify and report each command with its result (`proof_followup`). It shares the one follow-up message with the critical-review check. While `nextc-ecc`'s proof gate keeps a ledger for the session, the gate does the asking and the mod sends or fills no proof follow-up; the proof line stays. |
-| project pane (`/hud project [tab]`) | Tasks by milestone with bars, the idea-to-store path, the build timeline, quality (unreviewed, proof, the review ledger) and the week's cost sparkline and top skills, in bordered blocks with four tabs; two columns from 96 columns. Read-only; `[next task]` fills the prompt box. |
-| usage (`/hud usage`) | Last 30 days: skills and agents used, the cost of the turns that used each skill, and installed skills not used. |
-| model advice (`/hud advise`) | Last 30 days by model: cost and turns per session model, agents that ran on the session's model because the call named none, agents that ran above their roster tier, and skills that ran mostly on the top tier. Reports what ran, not whether a cheaper model would have done as well; no model call. |
-| lesson capture (`/hud lesson`) | A prompt that reads like a correction offers `[ save lesson ]` for three turns; it prepares a `/learn-eval` request in the prompt box. |
-| handoff writer (`/hud handoff write`) | At "act now" (and up to `auto_handoff_max_tokens`) writes `.claude/handoff.md` in the background from the conversation (the previous one kept as `.claude/handoff.prev.md`; only a reply in the handoff form is written; the file says it is unverified and should be read before resuming), so a fresh start is `/clear` then `/session-handoff resume`. |
-| build warning | One toast when a build or upload command starts with unreviewed critical files or unchecked code. Never blocks. |
-| build card | One dim line under a fastlane, `flutter build`, gradlew, xcodebuild or Unity batch-mode command's row: build title and step from the buildlog, elapsed time, outcome. A background build reads "started in the background" until the buildlog has an outcome. |
-| done notice | A toast and a short chime (macOS) when a turn of 60 s or more ends, a project run gets an outcome, or a stretch of agent work of 60 s or more ends. |
-| `#` typeahead | Typing `#` in the prompt box lists open tasks from `docs/tasks.md`. |
-| session history (`/hud costs`) | Last 7 days by project: sessions, the engine's cost estimate, compactions, agents. Kept in the mod's store, newest 400 sessions. |
-| `/autopilot-watch [run-id\|list\|off]` | Follow a running `/autopilot` run in a pane (or a row, or plain text where nothing can draw): step progress, live worker, decider calls against the cap, estimated cost against the budget, ledger age, last error. Flags a stale run. A Stop button, with a confirm step, creates the run's `STOP` file. |
+#### nextc-context
 
-The project run monitor reads state the skills already write in the project folder: `docs/buildlog.md` and build logs (`/flutter-build`, `/unity-build`), `docs/explore/state.json` and idea-explore run folders, `aso/.pipeline-state.json`, and `.kickoff/state.json`. It also adds a "used this turn" line under an answer naming the skills and subagents that turn used (display only, no tokens). Options in `/config`: `always_on_row`, `auto_watch` (the run pane opens by itself when a project run starts, then collapses to one line instead of closing), `auto_agents` (the same for the agents pane), the four coach thresholds, `coach_toasts`, `toasts_when_hidden`, `show_used_line`, `autopilot_toasts`, `critical_check`, `critical_followup`, `critical_model`, `critical_paths`, `review_reminder`, `build_card`, `done_toasts`, `done_sound`, `done_after_seconds`, `task_typeahead`, `cost_history`, `proof_check`, `proof_followup`, `show_proof_line`, `verify_commands`, `upload_warning`, `lesson_capture`, `auto_handoff`, `auto_handoff_max_tokens`. 168 tests run offline with `claude plugin test ./nextc-hud`.
+- **Job:** the context window at a glance, with prepared Compact and Fresh start actions and a handoff file.
+- **Command:** `/nextc-ctx [on|off|compact|handoff [write]]`. The actions fill the prompt box (never over a draft, never sent).
+- **Options:** `row` (true), `heavy_percent` (50), `act_percent` (80), `heavy_tokens` (200000), `auto_handoff` (true).
+- **Row:** always, once the engine has reported tokens or cost: context used, compactions, cost estimate, last-turn change, rate limits, a chart of the last 12 turn-end readings, and the two buttons at heavy and act now. No threshold toast.
+- **Reads and writes:** the engine's context, cost and rate-limit figures; writes `.claude/handoff.md` (previous kept as `.prev.md`) once at act now, with one toast saying so, from one model pass over the session transcript (not above 400,000 tokens). The weather-icon, chart and delta code in `hooks/lib/weather.ts` derives from Apache-2.0 upstream code (`LICENSE-APACHE-2.0.txt`, `NOTICE.md`).
+
+#### nextc-agents
+
+- **Job:** who is working on what.
+- **Command:** `/nextc-crew [off]` opens or closes the agents pane (roster, per-agent activity, the shared task list, progress).
+- **Options:** none.
+- **Row:** one summary row only while a running, pending, waiting or idle agent exists and the pane is closed. Nothing opens by itself; no toast.
+- **Reads and writes:** the engine's agent list, tool calls of agent loops (names only) and the task tools; writes nothing. A 5-second refresh runs only while the pane is open and an agent works.
+
+#### nextc-runs
+
+- **Job:** long-running work: an autopilot run, the project runs the build, explore, ASO and kickoff skills record, a build card, one done notice.
+- **Commands:** `/nextc-autopilot-watch [run-id|list|off]` (pane with step progress, live worker, decider calls, cost against budget, ledger age, last error, and a Stop button behind a confirm step); `/nextc-runs [watch [build|explore|idea|aso|kickoff]|off]`.
+- **Options:** `done_notice` (`toast+sound`; or `toast`, `sound`, `off`), `done_after_seconds` (60), `build_card` (true).
+- **Row:** only while a project run is live or ended under 3 minutes ago, or an autopilot run is watched. Panes open only on a command. Toasts: the done notice, and `stale` once per watched run.
+- **Reads and writes:** `~/.claude/autopilot/<run-id>/` files, `docs/buildlog.md`, build logs, `docs/explore/state.json`, `docs/idea-explorations/`, `aso/.pipeline-state.json`, `.kickoff/state.json`; its one write is an autopilot run's empty `STOP` file, only after a confirm and only into an existing run folder that holds a `lock`. Plays `sounds/done.wav` (macOS). Scans every 15 or 60 seconds only while a surface draws and a run is visible.
+
+#### nextc-board
+
+- **Job:** where the project stands, from the project's own files.
+- **Command:** `/nextc-board [overview|tasks|quality|off]` opens the pane (header, idea-to-store path line, three tabs; `[next task]` fills the prompt box).
+- **Option:** `task_typeahead` (true): `#` lists up to eight open tasks from `docs/tasks.md`.
+- **Row:** none.
+- **Reads and writes:** `docs/tasks.md`, `docs/buildlog.md`, `docs/qc/critical-reviews.md`, `CHANGELOG.md`, `.git/HEAD`, `pubspec.yaml`, `package.json`, `ProjectSettings/ProjectSettings.asset`; writes nothing. No session-live facts are shown.
+
+#### nextc-critical
+
+- **Job:** after a turn that changed code, find the files with critical logic and make sure a `critical-reviewer` has seen them.
+- **Command:** `/nextc-critical` prints the state.
+- **Options:** `check` (true), `followup` (`fill`; or `send`, `off`), `paths` (built-in list), `model` (haiku).
+- **Row:** only while critical files wait for a review or a reviewer runs; the `[ Review ]` button fills the request. A path pattern is the floor a model reply cannot remove. `fill` puts one request into an empty prompt box per set of waiting files; `send` submits one message per prompt the person sent. No toast; never runs in `claude -p` or autopilot runs.
+- **Reads and writes:** one small model call per turn that changed code, with at most 12 files and 12,000 characters of changed code; reads and writes no file.
+
+#### nextc-turn
+
+- **Job:** lines under each answer: the proof line (whether the code was checked after the last edit), the used line (skills and subagents), and a lesson offer.
+- **Command:** `/nextc-lesson [off]` fills a `/learn-eval` request for a correction (for three turns).
+- **Options:** `used_line` (true), `proof_line` (true; off also stops the tracking), `lesson_offer` (true), `verify_commands` (none).
+- **Row:** none. The proof line is display only: `nextc-ecc`'s proof gate is what asks, and the two share their check and edit patterns by copy.
+- **Reads and writes:** nothing on disk; no model call, no timer.
+
+#### nextc-replay
+
+- **Job:** step through the last turn's file edits one diff at a time.
+- **Command:** `/nextc-replay` (pane; in the band where no pane fits).
+- **Option:** `hint` (false): a one-line hint with a Replay button from the end of a turn with edits until the next turn starts.
+- **Row:** the hint only, when `hint` is on.
+- **Reads and writes:** reads a file once before `Write` replaces it; writes nothing. Licence Apache-2.0: based on `replay-theater` from anthropics/claude-code-playground (`LICENSE`, `NOTICE.md`).
+
+### nextc-hud (retired)
+
+A tombstone kept for one release: no features and no options. It raises one toast per session start where a screen draws, and `/hud` prints which mod replaced what.
+Uninstall it with `claude plugin uninstall nextc-hud@nextc-claude`.
 
 ## Pipeline
 

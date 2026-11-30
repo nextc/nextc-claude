@@ -31,8 +31,8 @@ const COMMAND_MAX = 4000;
 const EXTRA_MAX = 200;
 const LEDGER_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
-// EXTERNAL: the patterns below mirror nextc-hud/hooks/lib/proof.ts (CHECKS, NOT_A_RUN, VISUAL_RENDER,
-// WRAPPERS, SEPARATORS, SHELL_EDIT, NO_EDIT, NOT_CODE). Plugins cannot share modules; tests/proof-gate.test.mjs fails when they drift.
+// EXTERNAL: the patterns below mirror nextc-turn/hooks/lib/proof.ts (CHECKS, NOT_A_RUN, VISUAL_RENDER,
+// WRAPPERS, SEPARATORS, SHELL_EDIT, NO_EDIT) and NOT_CODE in nextc-turn/hooks/kit/edits.ts. Plugins cannot share modules; tests/proof-gate.test.mjs fails when they drift.
 const END = '(?![\\w:-])';
 const CHECKS = [
   [new RegExp(`^flutter[ \\t]+(analyze|test)${END}`), (m) => `flutter ${m[1]}`],
@@ -137,9 +137,7 @@ function noteUnseen(ledger, label) {
 }
 
 function ledgerDir(env = process.env) {
-  // EXTERNAL: nextc-hud reads this folder (gateLedgerPath in hooks/lib/proof.ts) to stand its own proof follow-up
-  // down, and a mod cannot see environment variables, so it is always under ~/.claude and CLAUDE_CONFIG_DIR is ignored.
-  // CLAUDE_PLUGIN_DATA is not used because the HUD cannot find it.
+  // The ledger is always under ~/.claude, so its path is one fixed place: CLAUDE_CONFIG_DIR and CLAUDE_PLUGIN_DATA are ignored.
   return path.join(env.HOME || os.homedir(), '.claude', 'nextc-proof-gate');
 }
 

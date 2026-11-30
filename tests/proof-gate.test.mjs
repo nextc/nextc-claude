@@ -1,4 +1,4 @@
-// nextc-ecc's proof-gate hook, and its parity with nextc-hud's check detection.
+// nextc-ecc's proof-gate hook, and its parity with nextc-turn's check detection.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -9,8 +9,8 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const SCRIPT = fileURLToPath(new URL('../nextc-ecc/hooks/scripts/proof-gate.js', import.meta.url));
-const PROOF_TS = fileURLToPath(new URL('../nextc-hud/hooks/lib/proof.ts', import.meta.url));
-const EXTRAS_TS = fileURLToPath(new URL('../nextc-hud/hooks/lib/extras.ts', import.meta.url));
+const PROOF_TS = fileURLToPath(new URL('../nextc-turn/hooks/lib/proof.ts', import.meta.url));
+const EDITS_TS = fileURLToPath(new URL('../nextc-turn/hooks/kit/edits.ts', import.meta.url));
 const gate = createRequire(import.meta.url)(SCRIPT);
 // The edits below name files that are not on disk; the gate drops edits to files that no longer exist,
 // so these calls treat every file as present. The deleted-file case is tested on real files further down.
@@ -33,7 +33,7 @@ const bashFail = (command, session = 's1') => ({ session_id: session, hook_event
 const stop = (extra = {}) => ({ session_id: 's1', hook_event_name: 'Stop', stop_hook_active: false, last_assistant_message: 'Done.', background_tasks: [], cwd: '/proj', ...extra });
 const task = () => ({ session_id: 's1', hook_event_name: 'TaskCompleted', task_id: 't1', task_subject: 'x', cwd: '/proj' });
 
-// ─── parity with nextc-hud/hooks/lib/proof.ts ───────────────────────
+// ─── parity with nextc-turn/hooks/lib/proof.ts and hooks/kit/edits.ts ───────────────────────
 
 const constant = (text, name) => {
   const line = text.split('\n').find((l) => l.startsWith(`const ${name} = `) || l.startsWith(`export const ${name} = `));
@@ -46,18 +46,18 @@ const checkPatterns = (text) => {
   return body.split('\n').map((l) => l.trim()).filter((l) => l.startsWith('[')).map((l) => l.replace(/,\s*\((m|\))[^]*$/, '').replace(/,\s*\(\)\s*=>[^]*$/, ''));
 };
 
-test('the hook mirrors the HUD patterns (fails when either side drifts)', () => {
-  const hud = fs.readFileSync(PROOF_TS, 'utf8');
+test('the hook mirrors the nextc-turn patterns (fails when either side drifts)', () => {
+  const turn = fs.readFileSync(PROOF_TS, 'utf8');
   const hook = fs.readFileSync(SCRIPT, 'utf8');
   for (const name of ['END', 'NOT_A_RUN', 'VISUAL_RENDER', 'WRAPPERS', 'SEPARATORS', 'SHELL_EDIT', 'NO_EDIT']) {
-    assert.equal(constant(hook, name), constant(hud, name), name);
+    assert.equal(constant(hook, name), constant(turn, name), name);
   }
-  assert.equal(constant(hook, 'NOT_CODE'), constant(fs.readFileSync(EXTRAS_TS, 'utf8'), 'NOT_CODE'));
-  assert.equal(constant(hook, 'SHELL_EDIT_NAME'), constant(hud, 'SHELL_EDIT_NAME'));
-  const fromHud = checkPatterns(hud);
-  assert.ok(fromHud.length >= 15);
-  assert.deepEqual(checkPatterns(hook), fromHud);
-  assert.equal(gate.CHECKS.length, fromHud.length);
+  assert.equal(constant(hook, 'NOT_CODE'), constant(fs.readFileSync(EDITS_TS, 'utf8'), 'NOT_CODE'));
+  assert.equal(constant(hook, 'SHELL_EDIT_NAME'), constant(turn, 'SHELL_EDIT_NAME'));
+  const fromTurn = checkPatterns(turn);
+  assert.ok(fromTurn.length >= 15);
+  assert.deepEqual(checkPatterns(hook), fromTurn);
+  assert.equal(gate.CHECKS.length, fromTurn.length);
 });
 
 const CLASSIFIED = [
@@ -83,7 +83,7 @@ const CLASSIFIED = [
   ['npm run lint && npm test &', ['npm lint:0', 'npm test:0']],
 ];
 
-test('check classification matches the fixture the HUD tests assert too', () => {
+test('check classification matches the fixture the nextc-turn tests assert too', () => {
   for (const [command, expected] of CLASSIFIED) {
     assert.deepEqual(gate.checksOf(command).map((c) => `${c.label}:${c.isTrusted ? 1 : 0}`), expected, command);
   }

@@ -1,0 +1,50 @@
+{
+  "name": "nextc-critical",
+  "version": "1.11.5",
+  "description": "After a turn that changed code, one small model call names the files with critical logic (auth, payments, user data, secrets, concurrency, schema); unreviewed ones show in a row and one follow-up asks for the critical-reviewer, filled into an empty prompt box by default. Never runs in claude -p or autopilot runs.",
+  "author": {
+    "name": "nextc"
+  },
+  "license": "MIT",
+  "keywords": [
+    "mod",
+    "review",
+    "critical",
+    "security"
+  ],
+  "engines": {
+    "claude-code": ">=2.1.323"
+  },
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "check": {
+      "type": "boolean",
+      "title": "Check each turn's changes for critical logic",
+      "description": "After a turn that changed code, one small model call (Haiku by default, a fraction of a cent) reads the changed code and says which files hold critical logic: auth, access rules, payments, user data, secrets, concurrency, schema. Off: only the path pattern decides.",
+      "default": true
+    },
+    "followup": {
+      "type": "string",
+      "title": "When critical changes have no review",
+      "description": "fill: the mod puts one message asking Claude to run the critical-reviewer in the prompt box for you to send (never over a draft). send: it sends that message itself, once per prompt of yours. off: neither; the row still shows the count.",
+      "default": "fill",
+      "options": [
+        "fill",
+        "send",
+        "off"
+      ]
+    },
+    "paths": {
+      "type": "string",
+      "title": "Critical path pattern",
+      "description": "A regular expression (case-insensitive) matched against a file's path inside the project that marks an edit as critical whatever the check says (and alone when the check is off or fails). Empty uses the built-in list of whole words: auth, login, session, password, permission, role, rls, policy, payment, billing, purchase, subscription, entitlement, checkout, wallet, secret, crypto, migration, schema, access/refresh/api/jwt tokens, and .sql files.",
+      "default": ""
+    },
+    "model": {
+      "type": "string",
+      "title": "Model for the critical check",
+      "description": "The model alias or id the check uses. Empty uses haiku.",
+      "default": ""
+    }
+  }
+}

@@ -16,7 +16,14 @@ Claude Code marketplace — workflow pipelines, product exploration, project sca
 | **nextc-unity** | unity-build | Unity 6.x build pipeline (macOS, APK/IPA/TestFlight) |
 | **nextc-aso** | aso-pipeline, aso-naming, aso-edge-tactics | App Store optimization from live store data, collision-checked naming, and edge-tactics auditing |
 | **nextc-claude-toolbox** | validate, skill-audit, writing-skills, rules-distill | Tools for authoring and checking plugins, skills and rules |
-| **nextc-hud** | `/hud`, `/autopilot-watch` (mod) | Optional mod: an always-on row above the prompt (context, compactions, cost, rate limits, agents) with a session coach, a live monitor for builds, pipelines and `/autopilot` runs, an agents pane (who is on which task, and how far along), a critical-review check (a small model judges each turn's changes and asks for the Fable reviewer when needed), a proof tracker (verified or not, from the checks that actually ran), a project pane, a card under build commands, a done chime, a `#` task typeahead, session cost history, and a "used this turn" line under each answer. Needs Claude Code 2.1.323+; `claude plugin install nextc-hud@nextc-claude` |
+| **nextc-context** | `/nextc-ctx` (mod) | One row above the prompt: context used, compactions, cost estimate, rate limits and a small history chart, with prepared Compact and Fresh start actions in the prompt box and a handoff file written once at act now. No toast for a threshold; `claude plugin install nextc-context@nextc-claude` |
+| **nextc-agents** | `/nextc-crew` (mod) | Who is working on what: an agents pane on request (roster, per-agent activity, the shared task list) and one summary row while agents exist. Nothing opens by itself; `claude plugin install nextc-agents@nextc-claude` |
+| **nextc-runs** | `/nextc-autopilot-watch`, `/nextc-runs` (mod) | Long-running work: an autopilot run monitor with a Stop button, the project runs the build, explore, ASO and kickoff skills record, a card under build commands and one done notice (toast, chime). Panes open only on a command; `claude plugin install nextc-runs@nextc-claude` |
+| **nextc-board** | `/nextc-board` (mod) | Where the project stands, read from its own files: a pane with overview, tasks and quality tabs, and a `#` typeahead of open tasks from `docs/tasks.md`. No row; `claude plugin install nextc-board@nextc-claude` |
+| **nextc-critical** | `/nextc-critical` (mod) | After a turn that changed code, one small model call names the files with critical logic; unreviewed ones show in a row and one follow-up asks for the critical-reviewer, filled into the prompt box by default. `claude plugin install nextc-critical@nextc-claude` |
+| **nextc-turn** | `/nextc-lesson` (mod) | Under each answer: what the turn used, whether the code was checked after the last edit (display only), and an offer to save a correction as a lesson. `claude plugin install nextc-turn@nextc-claude` |
+| **nextc-replay** | `/nextc-replay` (mod) | Step through the last turn's file edits one diff at a time. Based on replay-theater from anthropics/claude-code-playground (Apache-2.0); `claude plugin install nextc-replay@nextc-claude` |
+| **nextc-hud** | `/hud` (retired) | Tombstone for one release: the old all-in-one mod was split into the seven mods above. It shows one toast per session start and `/hud` lists what replaced what. Remove it with `claude plugin uninstall nextc-hud@nextc-claude` |
 
 ## Recommended Installation
 
@@ -203,7 +210,7 @@ All from **nextc-core**. Skills auto-chain.
 - **Deploys:** they run only after passing a backward-compatibility check.
 - **Never:** git push and store uploads are left for you.
 - **Budget and decider:** the approved budget covers the whole run and the launcher refuses to start without one (`node <launcher> estimate` proposes one from earlier runs). The decider is capped at 30 calls per run; at the cap the run proceeds on the asker's lean and flags it for review.
-- **While it runs:** with the optional `nextc-hud` mod installed, `/autopilot-watch` shows the run live in a pane with a Stop button. Without it, `node <launcher> status <run-id>` prints the current step, live worker, decider calls and estimated cost. A relaunch continues from where the last one stopped. If you move or rename the repo, `node <launcher> relocate` repairs the run state.
+- **While it runs:** with the optional `nextc-runs` mod installed, `/nextc-autopilot-watch` shows the run live in a pane with a Stop button. Without it, `node <launcher> status <run-id>` prints the current step, live worker, decider calls and estimated cost. A relaunch continues from where the last one stopped. If you move or rename the repo, `node <launcher> relocate` repairs the run state.
 - **The report:** when it ends, `docs/autopilot/<run-id>/report.md` lists every question and answer, every decision and every failure. `touch ~/.claude/autopilot/<run-id>/STOP` stops a run. `node <launcher> clean` lists finished clones and transcripts and deletes them only with `--yes`.
 
 ### Design Workflow
@@ -228,7 +235,7 @@ No store keys are needed. Optionally you can give a path or env-var name for an 
 
 ```
 nextc-claude/                         (marketplace root)
-├── .claude-plugin/marketplace.json   (lists 9 plugins)
+├── .claude-plugin/marketplace.json   (lists 16 plugins)
 ├── nextc-core/rules/nextc-claude/    (16 rules, installed by nextc-core at session start; about 35.8 KB always loaded; rules/ at the root links here)
 ├── nextc-core/rules-references/      (long-form rule references, installed to ~/.claude/nextc-claude-references; read on demand)
 ├── rules-evals/                      (before/after behavioral evals and automated rule tuning; costs model calls)
@@ -244,7 +251,14 @@ nextc-claude/                         (marketplace root)
 ├── nextc-unity/                      (1 skill)
 ├── nextc-aso/                        (3 skills, 3 agents)
 ├── nextc-claude-toolbox/             (4 skills)
-└── nextc-hud/                        (mod: 1 hooks module)
+├── nextc-context/                    (mod: 1 hooks module, /nextc-ctx)
+├── nextc-agents/                     (mod: 1 hooks module, /nextc-crew)
+├── nextc-runs/                       (mod: 1 hooks module, /nextc-autopilot-watch, /nextc-runs)
+├── nextc-board/                      (mod: 1 hooks module, /nextc-board)
+├── nextc-critical/                   (mod: 1 hooks module, /nextc-critical)
+├── nextc-turn/                       (mod: 1 hooks module, /nextc-lesson)
+├── nextc-replay/                     (mod: 1 hooks module, /nextc-replay)
+└── nextc-hud/                        (retired tombstone, 1 hooks module, /hud)
 ```
 
 ### Rules (16, shared across all plugins)

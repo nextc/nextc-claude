@@ -1,0 +1,51 @@
+{
+  "name": "nextc-context",
+  "version": "1.11.5",
+  "description": "Context window at a glance: one row above the prompt with context used, compactions, cost estimate, rate limits and a small history chart, plus prepared Compact and Fresh start actions in the prompt box and a handoff file written once when context reaches act now. Nothing is sent without you.",
+  "author": {
+    "name": "nextc"
+  },
+  "license": "MIT",
+  "keywords": [
+    "mod",
+    "context",
+    "compaction",
+    "handoff"
+  ],
+  "engines": {
+    "claude-code": ">=2.1.323"
+  },
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "row": {
+      "type": "boolean",
+      "title": "Context row",
+      "description": "One row above the prompt: context used, compactions, cost estimate, rate limits and a small history chart. /nextc-ctx off hides it for one session.",
+      "default": true
+    },
+    "heavy_percent": {
+      "type": "number",
+      "title": "Heavy at context %",
+      "description": "The row turns to heavy (warning colour, two actions) once context passes this share of the window. From 1 to 100; a value outside is clamped.",
+      "default": 50
+    },
+    "act_percent": {
+      "type": "number",
+      "title": "Act now at context %",
+      "description": "The row says act now once context passes this share of the window. From 1 to 100; a value outside is clamped.",
+      "default": 80
+    },
+    "heavy_tokens": {
+      "type": "number",
+      "title": "Heavy at tokens",
+      "description": "Also heavy once context passes this many tokens, whatever the window (useful on a 1M window). 0 turns this off.",
+      "default": 200000
+    },
+    "auto_handoff": {
+      "type": "boolean",
+      "title": "Write the handoff when context reaches act now",
+      "description": "At the act now threshold, write .claude/handoff.md in the background from the conversation itself (one extra model pass over the transcript; the previous handoff is kept as handoff.prev.md). Read the file before resuming: it is model text built from the whole conversation.",
+      "default": true
+    }
+  }
+}

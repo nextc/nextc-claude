@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Workflow pipelines, product exploration, project scaffolding, Flutter tooling, and ASO optimization for Claude Code.",
-    "version": "1.11.4",
+    "version": "1.11.5",
     "repository": "https://github.com/nextc/nextc-claude"
   },
   "plugins": [
@@ -58,9 +58,51 @@
       "category": "quality"
     },
     {
+      "name": "nextc-context",
+      "source": "./nextc-context",
+      "description": "Context window at a glance: one row with context used, compactions, cost, rate limits and a history chart, prepared Compact and Fresh start actions, and a handoff file written once at act now.",
+      "category": "mods"
+    },
+    {
+      "name": "nextc-agents",
+      "source": "./nextc-agents",
+      "description": "Who is working on what: an agents pane on /nextc-crew and one summary row while agents exist. Nothing opens by itself.",
+      "category": "mods"
+    },
+    {
+      "name": "nextc-runs",
+      "source": "./nextc-runs",
+      "description": "Long-running work: an autopilot run monitor, the project runs that build, explore, ASO and kickoff skills record, a build card and one done notice.",
+      "category": "mods"
+    },
+    {
+      "name": "nextc-board",
+      "source": "./nextc-board",
+      "description": "Where the project stands, read from its own files: a /nextc-board pane and a # typeahead of open tasks.",
+      "category": "mods"
+    },
+    {
+      "name": "nextc-critical",
+      "source": "./nextc-critical",
+      "description": "After a turn that changed code, names the files with critical logic and asks for the critical-reviewer once, filled into the prompt box by default.",
+      "category": "mods"
+    },
+    {
+      "name": "nextc-turn",
+      "source": "./nextc-turn",
+      "description": "Under each answer: what the turn used, whether the code was checked after the last edit, and an offer to save a correction as a lesson.",
+      "category": "mods"
+    },
+    {
+      "name": "nextc-replay",
+      "source": "./nextc-replay",
+      "description": "Step through the last turn's file edits one diff at a time. Based on replay-theater from anthropics/claude-code-playground (Apache-2.0).",
+      "category": "mods"
+    },
+    {
       "name": "nextc-hud",
       "source": "./nextc-hud",
-      "description": "Heads-up display mod: an always-on session row and coach, monitors for builds, pipelines and autopilot runs, an agents pane, a project pane, a critical-review check, a proof tracker, a build card, a done chime, a # task typeahead, session cost history and a 'used this turn' line.",
+      "description": "Retired: split into seven mods (nextc-context, nextc-agents, nextc-runs, nextc-board, nextc-critical, nextc-turn, nextc-replay). A tombstone that points to them; uninstall it.",
       "category": "mods"
     }
   ]
