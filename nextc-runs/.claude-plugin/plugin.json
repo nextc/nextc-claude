@@ -1,6 +1,6 @@
 {
   "name": "nextc-runs",
-  "version": "1.11.6",
+  "version": "1.11.7",
   "description": "Long-running work: an autopilot run monitor (/nextc-autopilot-watch), the project runs that the build, explore, ASO and kickoff skills record (/nextc-runs), a line under build commands and one notice when something long finishes. Panes open only on a command; the one write is the STOP file, behind a confirm step.",
   "author": {
     "name": "nextc"

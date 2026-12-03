@@ -115,6 +115,26 @@ test('two agents open nothing; /nextc-crew opens the pane, which shows each agen
   expect(w.toasts).toEqual([])
 })
 
+test('a background agent that finished and left the roster is not reported as "no agents yet"', async ($, on) => {
+  const w = world(on)
+  crewHooks(on)
+  await start($)
+  expect((await $.command.run(cmd('nextc-crew', 'off'))).text).toBe('Agents pane closed.')
+  let pane = await crewPane($)
+  expect(await texts(pane)).toEqual(['agents: none', 'No agents in this session yet.'])
+  await pane.unmount()
+  w.agents = [{ status: 'running', type: 'Explore', description: 'find hasReading' }]
+  await $.agent.spawn(spawnArgs('Explore'))
+  expect(await bandText($, 120)).toContain('agents: 1 running')
+  w.agents = []
+  await $.turn.complete({ answer: 'sub', durationMs: 1, isAborted: false, turnId: 's', agentId: 'a0', reason: 'answer' })
+  expect(await bandText($, 120)).toBe('')
+  expect((await $.command.run(cmd('nextc-crew', ''))).text).toBe('Agents pane open. agents: none')
+  pane = await crewPane($)
+  expect(await texts(pane)).toEqual(['agents: none', 'None running now. 1 agent ran earlier in this session.'])
+  await pane.unmount()
+})
+
 test('the pane draws on the terminal and the desktop', async ($, on) => {
   const w = world(on)
   crewHooks(on)

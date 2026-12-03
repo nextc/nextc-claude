@@ -1,5 +1,9 @@
 # Release Log
 
+## v1.11.7 (2026-12-04)
+
+**Two fixes to the agents and turn mods.** Every plugin command's output (`/nextc-crew`, `/nextc-ctx`, `/nextc-board`, `/nextc-replay`) no longer carries `+nextc-turn` in its label; `nextc-turn` now counts typed skills without hooking every command. The agents pane no longer says "No agents in this session yet." after agents ran and finished; it says how many ran. Update both if you installed them; the other mods are unchanged.
+
 ## v1.11.6 (2026-11-30)
 
 **`nextc-hud` is gone from the marketplace. Uninstall it and install the mods you want.** Run `claude plugin uninstall nextc-hud@nextc-claude`; a copy left installed is no longer updated, and its row would double the new one. Then install the mods you want. Each is optional and needs Claude Code 2.1.323 or later:

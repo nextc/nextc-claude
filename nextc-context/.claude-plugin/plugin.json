@@ -1,6 +1,6 @@
 {
   "name": "nextc-context",
-  "version": "1.11.6",
+  "version": "1.11.7",
   "description": "Context window at a glance: one row above the prompt with context used, compactions, cost estimate, rate limits and a small history chart, plus prepared Compact and Fresh start actions in the prompt box and a handoff file written once when context reaches act now. Nothing is sent without you.",
   "author": {
     "name": "nextc"

@@ -5,6 +5,8 @@
 .claude/settings.local.json
 .claude/.mcp.json
 .claude/worktrees/
+.claude/handoff.md
+.claude/handoff.prev.md
 
 # Reference/vendor OSS code
 reference-oss/

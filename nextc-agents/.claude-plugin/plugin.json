@@ -1,6 +1,6 @@
 {
   "name": "nextc-agents",
-  "version": "1.11.6",
+  "version": "1.11.7",
   "description": "Who is working on what: an agents pane on request (/nextc-crew) with roster, per-agent activity and the shared task list, and one summary row while agents exist. Nothing opens by itself.",
   "author": {
     "name": "nextc"

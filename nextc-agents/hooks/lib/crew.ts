@@ -5,7 +5,7 @@ import type { Crew, CrewActivity, CrewAgent, CrewTask } from '../../types'
 import { clean, truncate } from '../kit/base'
 
 export const emptyCrew = (): Crew => ({
-  roster: [], activity: {}, tasks: [], todos: {}, isOpen: false, isCollapsed: false,
+  roster: [], activity: {}, tasks: [], todos: {}, started: 0, isOpen: false, isCollapsed: false,
 })
 
 // MAGIC: a loop the roster does not name (a workflow's agent, an engine fork) counts as working
@@ -51,7 +51,7 @@ function bounded(activity: Record<string, CrewActivity>): Record<string, CrewAct
 
 export function recordSpawn(crew: Crew, agentId: string, now: number): Crew {
   const cur = crew.activity[agentId] ?? blank()
-  return { ...crew, activity: bounded({ ...crew.activity, [agentId]: { ...cur, startedAtMs: cur.startedAtMs ?? now, lastAtMs: cur.lastAtMs ?? now } }) }
+  return { ...crew, started: crew.started + 1, activity: bounded({ ...crew.activity, [agentId]: { ...cur, startedAtMs: cur.startedAtMs ?? now, lastAtMs: cur.lastAtMs ?? now } }) }
 }
 
 export function recordTool(crew: Crew, agentId: string, label: string, now: number): Crew {
@@ -251,6 +251,12 @@ function tree(crew: Crew, agents: readonly CrewAgent[], now: number, width: numb
   return walk(null, 0)
 }
 
+// The engine drops a finished agent from its list, so an empty roster after agents ran says so.
+function emptyText(started: number): string {
+  if (started === 0) return 'No agents in this session yet.'
+  return `None running now. ${started === 1 ? '1 agent' : `${started} agents`} ran earlier in this session.`
+}
+
 export function crewLines(crew: Crew, now: number, width: number, maxLines = 40): CrewLine[] {
   const lines: CrewLine[] = []
   const teams = [...new Set(crew.roster.map((a) => a.team).filter((t): t is string => t !== null))]
@@ -276,7 +282,7 @@ export function crewLines(crew: Crew, now: number, width: number, maxLines = 40)
     const last = newest?.[1].last
     lines.push({ text: truncate(`${c.unlisted} unlisted loop${c.unlisted === 1 ? '' : 's'} (workflow or engine)${last == null ? '' : ` · last: ${last}`}`, width), isHead: false, isDim: true, isWarning: false })
   }
-  if (lines.length === 0) return [{ text: 'No agents in this session yet.', isHead: false, isDim: true, isWarning: false }]
+  if (lines.length === 0) return [{ text: emptyText(crew.started), isHead: false, isDim: true, isWarning: false }]
   if (lines.length <= maxLines) return lines
   return [...lines.slice(0, maxLines - 1), { text: `+${lines.length - maxLines + 1} more lines`, isHead: false, isDim: true, isWarning: false }]
 }

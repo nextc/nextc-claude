@@ -2,6 +2,20 @@
 
 All notable changes to nextc-claude are documented here, grouped by date.
 
+## 2026-12-04
+
+Two defects found by checking the split mods on a real terminal (Claude Code 2.1.332).
+
+### Fixed
+- **`nextc-turn` no longer signs other mods' command output.** The engine shows a command's output under the name of every plugin hooking `command.run`, and `nextc-turn` hooked every command (to count slash-typed skills), so `/nextc-crew` printed as `nextc-agents+nextc-turn:`, and so did every other plugin command. Typed skills are now counted from `prompt.submit`'s `command` field, and `nextc-turn` hooks `command.run` for `/nextc-lesson` only. The test now submits typed commands and checks that `/config` and `/nextc-lesson` are not counted.
+- **`nextc-agents`' pane no longer says "No agents in this session yet." after agents ran.** The engine drops a finished agent from `$.agent.list()`, so a background agent that had finished left the pane empty with that line. The stored value now counts agents started (`started`, shape tag `crew-2`, so a value an earlier version stored is declined and the count starts from zero), and an empty pane after agents ran reads "None running now. 1 agent ran earlier in this session." New test for an agent that finishes and leaves the roster.
+
+### Changed
+- `.gitignore` ignores `.claude/handoff.md` and `.claude/handoff.prev.md` (the `session-handoff` skill's and `nextc-context`'s working state, not documentation).
+
+### Not verified
+- On screen, `nextc-context` is checked; `nextc-agents` and `nextc-turn` were seen before these fixes, not after them. `nextc-runs`, `nextc-board`, `nextc-critical` and `nextc-replay` are not yet checked on a terminal.
+
 ## 2026-11-30
 
 `nextc-hud` (one crowded row, a `/hud` command with 16 subcommands, 30 options) is split into seven mods that each do one job, stay silent unless they have something to say, and work alone. Update path: install the mods you want with `claude plugin install <mod>@nextc-claude`, then run `claude plugin uninstall nextc-hud@nextc-claude`. Options are not carried over.

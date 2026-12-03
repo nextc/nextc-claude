@@ -1,6 +1,6 @@
 {
   "name": "nextc-replay",
-  "version": "1.11.6",
+  "version": "1.11.7",
   "description": "Step through the last turn's file edits one diff at a time (/nextc-replay). Based on replay-theater from anthropics/claude-code-playground (Apache-2.0).",
   "author": {
     "name": "nextc"

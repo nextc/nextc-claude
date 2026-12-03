@@ -1,6 +1,6 @@
 {
   "name": "nextc-turn",
-  "version": "1.11.6",
+  "version": "1.11.7",
   "description": "Under each answer: what the turn used (skills and subagents), whether the code was checked after the last edit, and an offer to save a correction as a lesson with /nextc-lesson. Display only; no band row and nothing is sent.",
   "author": {
     "name": "nextc"

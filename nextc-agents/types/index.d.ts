@@ -23,6 +23,8 @@ export type Crew = {
   activity: Record<string, CrewActivity>
   tasks: CrewTask[]
   todos: Record<string, { done: number; total: number; active: string | null }>
+  /** Agents spawned this conversation; the engine drops a finished one from the roster, this keeps the count. */
+  started: number
   isOpen: boolean
   isCollapsed: boolean
 }

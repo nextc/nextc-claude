@@ -54,6 +54,10 @@ const start = ($: Engine) => $.session.start({ cwd: CWD, surface: 'terminal', is
 
 const typed = ($: Engine, text = 'do the work') => $.prompt.submit({ text, origin: { kind: 'composer' } } as never)
 
+// A typed slash command reaches prompt.submit with the command the engine resolved.
+const typedCommand = ($: Engine, name: string, args = '') =>
+  $.prompt.submit({ text: `/${name} ${args}`.trim(), origin: { kind: 'composer' }, command: { name, args } } as never)
+
 // The note a prompt leaves is written without holding the prompt up; this lets its awaits finish.
 const settle = async () => {
   for (let i = 0; i < 2000; i++) await Promise.resolve()
@@ -84,12 +88,14 @@ test('the turn line names skills and agents, and only on the main loop', async (
   expect((await answer($, 'm2')).text).toBe('done')
 })
 
-test('a slash-typed skill counts; a built-in command does not', async ($, on) => {
+test('a slash-typed skill counts; a built-in command and /nextc-lesson do not', async ($, on) => {
   world(on)
   turnHooks(on)
   await start($)
-  await $.command.run(cmd('review', 'x'))
-  await $.command.run(cmd('config', ''))
+  await typedCommand($, 'review', 'x')
+  await typedCommand($, 'config')
+  await typedCommand($, 'nextc-lesson')
+  await settle()
   expect((await answer($, 'm')).text).toBe('used · skills: /review')
 })
 
@@ -98,7 +104,8 @@ test('the turn line can be turned off', { options: { used_line: false } }, async
   turnHooks(on)
   await start($)
   await $.tool.call({ tool: 'Skill', skill: 'flutter-build' })
-  await $.command.run(cmd('review', 'x'))
+  await typedCommand($, 'review', 'x')
+  await settle()
   expect((await answer($, 'm')).text).toBe('done')
 })
 

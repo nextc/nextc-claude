@@ -40,7 +40,7 @@ const CREW_REFRESH_MS = 5000
 const TASK_TOOLS = ['TaskCreate', 'TaskUpdate', 'TaskList', 'TodoWrite']
 
 // Change a tag when the value's fields change: it declines what an earlier version stored.
-const crew = atom({ plugin: 'nextc-agents', key: 'crew' } as const, emptyCrew(), { shape: 'crew-1' })
+const crew = atom({ plugin: 'nextc-agents', key: 'crew' } as const, emptyCrew(), { shape: 'crew-2' })
 
 let crewTimer: Timer | null = null
 let crewRun: Promise<unknown> = Promise.resolve()

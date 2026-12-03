@@ -94,6 +94,11 @@ async function turnNotes($: $, isAnswer: boolean): Promise<string[]> {
   return notes
 }
 
+async function noteTypedSkill($: $, name: string) {
+  const info = (await $.command.list()).find((c) => c.name === name)
+  if (info !== undefined && info.source !== 'builtin') await update($, used, (u) => addSkill(u ?? emptyUsed(), `/${name}`))
+}
+
 export const register: Register = (on, options) => {
   isUsedLineOn = options.used_line !== false
   isProofOn = options.proof_line !== false
@@ -129,8 +134,15 @@ export const register: Register = (on, options) => {
     return next(e)
   })
 
-  // A prompt the person sends (typed here, or from a connected app) that reads like a correction.
+  // A slash-typed skill (the Skill tool never sees one; skill.prompt is hidden from user mods on
+  // managed logins), and a prompt the person sends that reads like a correction.
+  // EXTERNAL: the engine shows a command's output under every plugin hooking command.run, so typed
+  // skills are counted here; a catch-all command.run hook would sign every other mod's output.
   on('prompt.submit', ($, e, next) => {
+    if (isUsedLineOn && e.command !== undefined && e.command.name !== COMMAND) {
+      const name = e.command.name
+      void noteTypedSkill($, name).catch((err) => debug($, 'typed skill', err))
+    }
     if (isLessonOn && (e.origin.kind === 'composer' || e.origin.kind === 'bridge')) {
       const correction = correctionOf(e.text)
       // Not awaited: the prompt does not wait for the note.
@@ -192,19 +204,4 @@ export const register: Register = (on, options) => {
       return { text: 'Could not put the lesson request in the prompt box. Try again, or run with --debug for details.' }
     }
   })
-
-  // Slash-typed skills: the Skill tool never sees them, and skill.prompt is hidden from user
-  // mods on managed logins, so a typed /name that hands the model a prompt is counted here.
-  // The hook has no matcher on purpose: it watches every command and answers none.
-  on('command.run', async ($, e, next) => {
-    const ran = await next(e)
-    if (!isUsedLineOn || e.command === COMMAND || ran.text !== undefined) return ran
-    try {
-      const info = (await $.command.list()).find((c) => c.name === e.command)
-      if (info !== undefined && info.source !== 'builtin') await update($, used, (u) => addSkill(u ?? emptyUsed(), `/${e.command}`))
-    } catch (err) {
-      debug($, 'command.run observe', err)
-    }
-    return ran
-  }).catch(($, e, next) => next(e))
 }
