@@ -14,7 +14,7 @@ What this adds: an accurate map of what is and is not enforced, and the exact pe
 
 | Guard | Where | Effect |
 |---|---|---|
-| `block-no-verify` hook | nextc-ecc hooks | Blocks `--no-verify`, `git commit -n`, `core.hooksPath` overrides |
+| `block-no-verify` hook | nextc-ecc hooks | Blocks `--no-verify`, `git commit -n`, and a `core.hooksPath` override on anything but a listed read that runs no hook and no config-named program (`git --version`, a `config` read, `blame --no-textconv <rev> -- <path>`, a `log` that prints no patch) |
 | `config-protection` hook | nextc-ecc hooks | Blocks edits to linter/formatter config |
 | `pre-commit-quality` hook | nextc-ecc hooks | Blocks commits that stage secrets or `debugger` statements |
 | `proof-gate` hook | nextc-ecc hooks | Not a safety guard: sends Claude back once at the end of a turn when code changed and no check passed since. It never blocks a tool call |
