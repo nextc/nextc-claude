@@ -2,6 +2,23 @@
 
 All notable changes to nextc-claude are documented here, grouped by date.
 
+## 2026-12-14
+
+### Security
+- **`nextc-ecc`'s `block-no-verify` hook closes the ways past it that it had always let through.** Each was checked against the released script and the new one (`tests/block-no-verify.test.mjs` holds every form).
+  - **Config writes.** A `git config` command that sets or removes `core.hooksPath` is blocked: any word after the key (git takes it as the value, even `--get` or `--global`), `--add`, `--replace-all`, `--unset`, an abbreviated flag, `git config set`/`unset`, and removing or renaming the `core` section. Reading it stays allowed (`git config core.hooksPath`, `--get`, `git config get`). Tools such as husky set this value for a project, so the denial tells Claude to ask the user to run the command.
+  - **Environment.** `core.hooksPath` set through the `GIT_CONFIG_KEY_<n>` or `GIT_CONFIG_PARAMETERS` variables (`=` or `+=`) is blocked where the word is an assignment.
+  - **Shell parsing.** The script now reads a command the way the shell does in six places where it did not: a backslash-newline joins two lines; an escaped quote does not close a double-quoted string; a redirection (`2>&1`, `> file`, `&>`) is taken out of the words and no longer ends the command, so `git commit -m x 2>&1 --no-verify` is seen; `$(...)`, backticks and `<(...)` are checked as commands of their own and no longer hide the words after them; a here-document's text belongs to the command that reads it; `$'...'` is a quoted string. A word glued from several quoted pieces is checked whole.
+  - **Every git word.** Every word that names git in a command is checked, not only the first, so `GIT_DIR=/tmp/git git commit --no-verify` is blocked. `Git` in capitals counts, as it runs git on a case-insensitive disk.
+  - **More flags.** `git pull --no-verify`, `git am -n` and the abbreviation `--no-veri` are blocked.
+- **The override allowance of 2026-12-13 is now four exact shapes, after a second review found five ways an allowed read could still run a config-named program** (a lost tail after `2>&1`, a blame with no positive revision, a lazy fetch, a signature check hidden in a format, the pager on a terminal): `git --version`; `git config --get`/`--get-regexp`/`--list`; `GIT_NO_LAZY_FETCH=1 git --no-pager -c core.fsmonitor= … blame --no-textconv <rev> -- <path>`; `GIT_NO_LAZY_FETCH=1 git --no-pager -c log.showSignature=false … log [-<n>] --format=<%…> [<rev>] [-- <path>]`. A revision is one plain name, the only redirection is `2>/dev/null`, and `--attr-source=` takes a plain name. The audit's five commands still pass as written.
+
+### Fixed
+- **Naming a `core.hooksPath` change in text is not blocked.** The two new rules apply to commands, to `$(...)` text and to what `sh -c`, `bash -c`, `eval` or a shell here-document runs; a commit message, a pull-request body or an `echo` or `grep` argument that mentions `git config core.hooksPath <dir>` passes. Text that quotes a `--no-verify` or override command is still blocked, as before. 79 everyday commands gave the same verdict from the released script and the new one, with none blocked.
+
+### Not verified
+- **What the hook still cannot see**, stated in its header and in `nextc-ecc/hooks/README.md`: it reads the text of one Bash command, so a script file, an edit to a git config file, a git alias, a `git-<command>` binary, a flag that arrives through a variable (`git commit $FLAGS`), and a pager an earlier command gave a terminal to are out of its sight. No override command was ever run end to end with hooks off; each link was run on its own in a scratch repository.
+
 ## 2026-12-13
 
 ### Fixed
@@ -9,7 +26,7 @@ All notable changes to nextc-claude are documented here, grouped by date.
 
 ### Security
 - **`block-no-verify` now also blocks `--config-env=core.hooksPath=<VAR>`** (both the `=` and the two-word form), which set the same override and passed before.
-- **The allowed reads are the forms that run no config-named program, after a review finding.** The first version of the allowance passed any `git blame` or `git log` with an override. A program named in the repository's own config then still ran, and any git it started inherited the override, so `git config core.fsmonitor <program>` followed by `git blame` could end in a commit with hooks off. In a scratch repository on git 2.54.0, `core.fsmonitor` and a clean filter ran on `git blame <path>`, a textconv driver on `git blame <rev> -- <path>` and on `git log -p`, and `gpg.program` on a `git log` of a signed commit with `log.showSignature` on or `--show-signature`; none ran on the forms now allowed. `--format=` with `%G` is refused as well, although it ran nothing in that test. The limit that remains is in the script's header and `nextc-ecc/hooks/README.md`: the forms were not tested against every program a config can name. Three older gaps are also still open and unchanged: that plain config write; a backslash-newline between `git` and the subcommand, which hides the subcommand from the `--no-verify` check; and a word ending in `/git` ahead of the real command (`GIT_DIR=/tmp/git git commit --no-verify`), which the script takes for the git command.
+- **The allowed reads are the forms that run no config-named program, after a review finding.** The first version of the allowance passed any `git blame` or `git log` with an override. A program named in the repository's own config then still ran, and any git it started inherited the override, so `git config core.fsmonitor <program>` followed by `git blame` could end in a commit with hooks off. In a scratch repository on git 2.54.0, `core.fsmonitor` and a clean filter ran on `git blame <path>`, a textconv driver on `git blame <rev> -- <path>` and on `git log -p`, and `gpg.program` on a `git log` of a signed commit with `log.showSignature` on or `--show-signature`; none ran on the forms now allowed. `--format=` with `%G` is refused as well, although it ran nothing in that test. These forms were narrowed again in the 2026-12-14 entry. Three older gaps were still open at this point and are closed in the 2026-12-14 entry: the plain `git config core.hooksPath <dir>` write; a backslash-newline between `git` and the subcommand, which hides the subcommand from the `--no-verify` check; and a word ending in `/git` ahead of the real command (`GIT_DIR=/tmp/git git commit --no-verify`), which the script takes for the git command.
 
 ## 2026-12-04
 

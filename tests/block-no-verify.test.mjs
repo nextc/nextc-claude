@@ -8,13 +8,26 @@ import { fileURLToPath } from 'node:url';
 const SCRIPT = fileURLToPath(new URL('../nextc-ecc/hooks/scripts/block-no-verify.js', import.meta.url));
 const { check, run } = createRequire(import.meta.url)(SCRIPT);
 
+const HEREDOC_MESSAGE = [
+  'git commit -m "$(cat <<\'EOF\'',
+  'fix: guard',
+  '',
+  '- git config core.hooksPath <dir> is blocked',
+  "- don't panic (1) here, GIT_CONFIG_KEY_0=core.hooksPath is named too",
+  'EOF',
+  ')"',
+].join('\n');
+
 const ALLOWED = [
   'git add -A && git commit -m "feat: S1" && grep -n foo ledger.md',
   'git commit -m "x"; sed -n 1,5p file',
   'git commit -m x | head -n 3',
   'echo -n hi && git commit -m "y"',
   'git log -n 5',
+  'git log --oneline 2>&1 | head -n 5',
   'git push -n origin main',
+  'git pull -n',
+  'git am -3 x.patch',
   'git commit -m "-n is in the message"',
   'git commit -m -n',
   'git commit -am "fix"',
@@ -23,87 +36,39 @@ const ALLOWED = [
   'git status # git commit -n',
   'git merge -n feature',
   'git commit --amend --no-edit',
+  'git commit -m "say \\"-n\\" here"',
+  'git commit -m "a \\\\\\" -n"',
+  'git commit -m "one \\\n two"',
+  '[ 2 -gt 1 ] && git commit -m x > /dev/null 2>&1',
+  "cat <<EOF\ndon't\nEOF\ngit commit -m x",
+  'git -C /repos/git status',
+  'git -c',
+  'git config core.hooksPath',
+  'git config core.hooksPath 2>/dev/null',
+  'git config core.hooksPath > out.txt',
+  'git config core.hooksPath 2>&1',
+  'git config --get core.hooksPath',
+  'git config --global --get-all core.hooksPath',
+  'git config --get-regexp core.hooksPath',
+  'git config --file .gitmodules --get core.hooksPath',
+  'git config get core.hooksPath',
+  'git config --list --show-origin',
+  'git config user.name "A B"',
+  'GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=user.name GIT_CONFIG_VALUE_0=x git log',
+  `GIT_CONFIG_PARAMETERS="'user.name=x'" git log`,
+  'echo git_config_key_0=core.hooksPath',
 ];
 
-const HISTORY_READ = 'GIT_DIR=./.git GIT_WORK_TREE=. GIT_INDEX_FILE=/dev/null GIT_NO_LAZY_FETCH=1 git --no-pager --attr-source=HEAD -c core.fsmonitor= -c core.hooksPath=/dev/null -c core.multiPackIndex=false -c core.attributesFile=/dev/null -c log.follow=false -c log.showSignature=false';
-
-const ALLOWED_WITH_HOOKS_OFF = [
-  'git -c core.fsmonitor= -c core.hooksPath=/dev/null --version',
-  `GIT_DIR="$(mktemp -d)" git -c core.fsmonitor= -c core.hooksPath=/dev/null config --file "$PWD/./.git/config" --no-includes --name-only --get-regexp '^(include|includeif)\\.|^mailmap\\.|^extensions\\.(worktreeconfig|refstorage)$|^diff\\.orderfile$'`,
-  `${HISTORY_READ} blame --no-textconv --no-ignore-revs-file HEAD -- CLAUDE.md 2>/dev/null`,
-  `${HISTORY_READ} log --format='%h %ad %s' -- CLAUDE.md 2>/dev/null`,
-  `${HISTORY_READ} log -1 --format='%h %ad%n%B' bac382a -- 2>/dev/null`,
-  'git -ccore.hooksPath=/dev/null -c log.showSignature=false log -n 5',
-  'git -c core.hooksPath=/dev/null -c log.showsignature=FALSE log -3 --format=%s main -- -p',
-  'git -c core.hooksPath=/dev/null -c core.fsmonitor=false blame --no-textconv HEAD -- --contents',
-  'git -c core.hooksPath=/dev/null config --list',
-  'git -c core.hooksPath=/dev/null config --file=.git/config --get user.name',
-  'git -c core.fsmonitor=false -ccore.multipackindex=FALSE -c CORE.HOOKSPATH=/dev/null --version',
-  'git -c core.hooksPath=/dev/null -c log.showSignature=false log -n 5 && git commit -m x',
-];
-
-const LOG = 'git -c core.hooksPath=/x -c log.showSignature=false';
-const BLAME = 'git -c core.hooksPath=/x -c core.fsmonitor=';
-
-const BLOCKED_WITH_HOOKS_OFF = [
-  'git -c core.hooksPath=/dev/null',
-  'git -c core.hooksPath=/dev/null status',
-  'git -c core.hooksPath=/dev/null push',
-  'git -c core.hooksPath=/dev/null revert HEAD',
-  'git -c core.hooksPath=/dev/null pull',
-  'git -c core.hooksPath=/dev/null checkout main',
-  'git -c core.hooksPath=/dev/null $SUB',
-  'git -c core.hooksPath=/dev/null \\\ncommit -m x',
-  `${LOG} --attr-source log commit -m x`,
-  `${LOG} -C repo log`,
-  `${LOG} --exec-path=/tmp/bin log`,
-  `${LOG} -c core.pager="git commit -m x" log`,
-  `${LOG} -c alias.log=commit log`,
-  `${LOG} -c diff.external=/tmp/run log`,
-  `${LOG} -c core.fsmonitor=/tmp/run log`,
-  `${LOG} -c log.showSignature=true log`,
-  `${LOG} -c core.attributesFile=/tmp/attrs log`,
-  `${LOG} -c core.multiPackIndex=true log`,
-  `${LOG} -c log.follow=true log`,
-  `${LOG} -c log.follow log`,
-  `${LOG} --paginate log`,
-  `${LOG} --version commit -m x`,
-  'git -c core.hooksPath=/x log -n 5',
-  `${LOG} log -p`,
-  `${LOG} log -1 --patch`,
-  `${LOG} log --ext-diff -p`,
-  `${LOG} log --show-signature`,
-  `${LOG} log --format=%G?`,
-  `${LOG} log --stat`,
-  `${LOG} log -S needle`,
-  `${LOG} log --format %s`,
-  `${BLAME} blame --no-textconv f.txt`,
-  `${BLAME} blame --no-textconv -- f.txt`,
-  `${BLAME} blame HEAD -- f.txt`,
-  `${BLAME} blame HEAD -- --no-textconv`,
-  `${BLAME} blame --no-textconv --textconv HEAD -- f.txt`,
-  `${BLAME} blame --no-textconv --contents /tmp/x HEAD -- f.txt`,
-  'git -c core.hooksPath=/x blame --no-textconv HEAD -- f.txt',
-  'git -c core.hooksPath=/x -c log.showSignature=false blame --no-textconv HEAD -- f.txt',
-  'git -c core.hooksPath=/x config --get-all core.pager',
-  'git -c core.hooksPath=/x config -l',
-  'git -c core.hooksPath=/x config --global --list',
-  'git -c core.hooksPath=/x config -f .git/config --get core.pager',
-  'git -c core.hooksPath=/x config --name-only --no-includes',
-  `GIT_PAGER=/tmp/run ${LOG} log`,
-  `GIT_EXTERNAL_DIFF=/tmp/run ${LOG} log`,
-  `sudo ${LOG} log`,
-  'git -c core.hooksPath=/x config core.pager /tmp/run',
-  'git -c core.hooksPath=/x config --get core.pager --edit',
-  'git -c core.hooksPath=/x config --unset core.pager',
-  'git -c core.hooksPath=/x config --file --get core.pager /tmp/run',
-  'git -c core.hooksPath=/x config set core.pager /tmp/run',
-  'git --config-env=core.hooksPath=EMPTY commit -m x',
-  'git --config-env core.hooksPath=EMPTY commit -m x',
-  'git --config-env=core.hooksPath=EMPTY -c log.showSignature=false log',
-  `${LOG} --config-env=core.pager=RUN log`,
-  'sh -c "git -c core.hooksPath=/dev/null commit -m x"',
-  'git -c core.hooksPath=/dev/null -c log.showSignature=false log -n 5 && git -c core.hooksPath=/dev/null commit -m x',
+// Text that only names the config-write and environment rules is not a command.
+const ALLOWED_MENTIONS = [
+  'git commit -m "fix: block git config core.hooksPath writes"',
+  'git commit -m "docs: run \\`git config core.hooksPath .githooks\\` once after cloning"',
+  'git commit -m "fix: block GIT_CONFIG_KEY_0=core.hooksPath in commands"',
+  'echo "run: git config core.hooksPath .githooks" >> README.md',
+  'printf \'%s\\n\' "git config core.hooksPath .githooks"',
+  'gh pr create --title "fix: hooks" --body "Blocks git config core.hooksPath /x and GIT_CONFIG_KEY_0=core.hooksPath"',
+  'grep -rn "GIT_CONFIG_KEY_0=core.hooksPath" tests/',
+  HEREDOC_MESSAGE,
 ];
 
 const BLOCKED = [
@@ -114,6 +79,11 @@ const BLOCKED = [
   'git commit -m x -n',
   'git push --no-verify',
   'git merge --no-verify x',
+  'git pull --no-verify',
+  'git commit --no-veri -m x',
+  'git am -n x.patch',
+  'git am -3n x.patch',
+  'Git commit --no-verify -m x',
   'git -c core.hooksPath=/dev/null commit -m x',
   'git -c "core.hooksPath=" commit -m x',
   'git -c core.hookspath=/tmp commit -m x',
@@ -126,13 +96,201 @@ const BLOCKED = [
   '(cd repo && git commit -n -m x)',
   'grep -n a f; git commit -n -m x',
   '/usr/bin/git commit -n -m x',
+  'C:/tools/git.exe commit -n -m x',
   'git -C repo --git-dir .git commit -n -m x',
+  'git --attr-source HEAD commit --no-verify',
   'g\\it commit -n',
   'git commit -m "a;" -n',
+  'git \\\ncommit -n -m x',
+  'git commit \\\n--no-verify -m x',
+  'git commit -m "a \\" ; x" --no-verify',
+  'git commit -m "a \\\\" -n',
+  'sh -c "git commit \\"-n\\" -m x"',
+  "sh -c 'git commit '\"'\"'-n'\"'\"' -m x'",
+  "git commit $'--no-verify' -m x",
+  'GIT_DIR=/tmp/git git commit --no-verify',
+  'time -o /tmp/git git commit -n -m x',
+  'GIT_DIR=/tmp/git git -c core.hooksPath=/x commit -m x',
+  'git commit -m x 2>&1 --no-verify',
+  'git commit &>/dev/null -n -m x',
+  'git commit>/dev/null --no-verify -m x',
+  'git>/dev/null commit --no-verify -m x',
+  'git -c>/dev/null core.hooksPath=/x commit -m x',
+  'git commit -m $(echo x) --no-verify',
+  'git commit -m `date` -n',
+  'git commit -m <(echo x) -n',
+  "cat <<EOF\n'\nEOF\ngit commit -m x'' --no-verify",
+  'bash <<EOF\ngit commit -n -m x\nEOF',
+  'cat <<-EOF\n\tEOF\ngit commit -n -m x',
+];
+
+const HISTORY_READ = 'GIT_DIR=./.git GIT_WORK_TREE=. GIT_INDEX_FILE=/dev/null GIT_NO_LAZY_FETCH=1 git --no-pager --attr-source=HEAD -c core.fsmonitor= -c core.hooksPath=/dev/null -c core.multiPackIndex=false -c core.attributesFile=/dev/null -c log.follow=false -c log.showSignature=false';
+const READ = 'GIT_NO_LAZY_FETCH=1 git --no-pager -c core.hooksPath=/x';
+const LOG = `${READ} -c log.showSignature=false`;
+const BLAME = `${READ} -c core.fsmonitor=`;
+const F = '--format=%s';
+
+const ALLOWED_WITH_HOOKS_OFF = [
+  'git -c core.fsmonitor= -c core.hooksPath=/dev/null --version',
+  `GIT_DIR="$(mktemp -d)" git -c core.fsmonitor= -c core.hooksPath=/dev/null config --file "$PWD/./.git/config" --no-includes --name-only --get-regexp '^(include|includeif)\\.|^mailmap\\.|^extensions\\.(worktreeconfig|refstorage)$|^diff\\.orderfile$'`,
+  `${HISTORY_READ} blame --no-textconv --no-ignore-revs-file HEAD -- CLAUDE.md 2>/dev/null`,
+  `${HISTORY_READ} log --format='%h %ad %s' -- CLAUDE.md 2>/dev/null`,
+  `${HISTORY_READ} log -1 --format='%h %ad%n%B' bac382a -- 2>/dev/null`,
+  'git -c core.fsmonitor= -c core.hooksPath=/dev/null --version 2>/dev/null',
+  'git -c core.fsmonitor=false -ccore.multipackindex=FALSE -c CORE.HOOKSPATH=/dev/null --version',
+  `${LOG} log -n 5 ${F}`,
+  `${LOG} log -n5 --format=%h main~2 -- -p`,
+  `GIT_NO_LAZY_FETCH=1 git --no-pager -ccore.hooksPath=/dev/null -c log.showsignature=FALSE log -3 ${F}`,
+  `${BLAME}false blame --no-textconv v1.2 -- --contents`,
+  'git -c core.hooksPath=/dev/null config --list',
+  'git -c core.hooksPath=/dev/null config --file=.git/config --get user.name',
+  `${LOG} log -1 ${F} && git commit -m x`,
+];
+
+const BLOCKED_WITH_HOOKS_OFF = [
+  'git -c core.hooksPath=/dev/null',
+  'git -c core.hooksPath=/dev/null status',
+  'git -c core.hooksPath=/dev/null push',
+  'git -c core.hooksPath=/dev/null revert HEAD',
+  'git -c core.hooksPath=/dev/null pull',
+  'git -c core.hooksPath=/dev/null checkout main',
+  'git -c core.hooksPath=/dev/null $SUB',
+  'git -c core.hooksPath=/dev/null \\\ncommit -m x',
+  'git -c core.hooksPath=/dev/null --version > /dev/ptmx',
+  `${LOG} --version commit -m x`,
+
+  // Something else on the command that the script does not list.
+  `${LOG} --attr-source log commit -m x`,
+  `${LOG} --attr-source=$X log ${F}`,
+  `${LOG} -C repo log ${F}`,
+  `${LOG} --exec-path=/tmp/bin log ${F}`,
+  `${LOG} --paginate log ${F}`,
+  `${LOG} -c core.pager="git commit -m x" log ${F}`,
+  `${LOG} -c alias.log=commit log ${F}`,
+  `${LOG} -c diff.external=/tmp/run log ${F}`,
+  `${LOG} -c core.fsmonitor=/tmp/run log ${F}`,
+  `${LOG} -c log.showSignature=true log ${F}`,
+  `${LOG} -c core.attributesFile=/tmp/attrs log ${F}`,
+  `${LOG} -c core.multiPackIndex=true log ${F}`,
+  `${LOG} -c log.follow=true log ${F}`,
+  `${LOG} -c log.follow log ${F}`,
+  `${LOG} --config-env=core.pager=RUN log ${F}`,
+  `GIT_PAGER=/tmp/run ${LOG} log ${F}`,
+  `GIT_EXTERNAL_DIFF=/tmp/run ${LOG} log ${F}`,
+  `sudo ${LOG} log ${F}`,
+
+  // A log that is missing something its shape needs, or carries more.
+  `${READ} log ${F}`,
+  `git --no-pager -c core.hooksPath=/x -c log.showSignature=false log ${F}`,
+  `GIT_NO_LAZY_FETCH=0 git --no-pager -c core.hooksPath=/x -c log.showSignature=false log ${F}`,
+  `GIT_NO_LAZY_FETCH=1 git -c core.hooksPath=/x -c log.showSignature=false log ${F}`,
+  `${LOG} log -n 5`,
+  `${LOG} log --format=evil`,
+  `${LOG} log --format=%G?`,
+  `${LOG} log --format=%+GS`,
+  `${LOG} log '--format=% GK'`,
+  `${LOG} log --format=$F`,
+  `${LOG} log --format %s`,
+  `${LOG} log ${F} -p`,
+  `${LOG} log ${F} -1 --patch`,
+  `${LOG} log ${F} --ext-diff`,
+  `${LOG} log ${F} --show-signature`,
+  `${LOG} log ${F} --stat`,
+  `${LOG} log ${F} -S needle`,
+  `${LOG} log ${F} $X`,
+  `${LOG} log ${F} *`,
+  `${LOG} log ${F} HEAD..main`,
+  `${LOG} log ${F} $(true)`,
+  LOG + ' log ' + F + ' `printf -- -p`',
+  `${LOG} log ${F} 2>&1 -p`,
+  `${LOG} log ${F} >&2 --show-signature`,
+  `${LOG} log ${F} > /dev/ptmx`,
+
+  // A blame that is missing something its shape needs, or carries more.
+  `${READ} blame --no-textconv HEAD -- f.txt`,
+  `${LOG} blame --no-textconv HEAD -- f.txt`,
+  'git --no-pager -c core.hooksPath=/x -c core.fsmonitor= blame --no-textconv HEAD -- f.txt',
+  'GIT_NO_LAZY_FETCH=1 git -c core.hooksPath=/x -c core.fsmonitor= blame --no-textconv HEAD -- f.txt',
+  `${BLAME} blame --no-textconv f.txt`,
+  `${BLAME} blame --no-textconv -- f.txt`,
+  `${BLAME} blame HEAD -- f.txt`,
+  `${BLAME} blame HEAD -- --no-textconv`,
+  `${BLAME} blame --no-textconv --textconv HEAD -- f.txt`,
+  `${BLAME} blame --no-textconv --contents /tmp/x HEAD -- f.txt`,
+  `${BLAME} blame --no-textconv ^HEAD -- f.txt`,
+  `${BLAME} blame --no-textconv HEAD..HEAD -- f.txt`,
+  `${BLAME} blame --no-textconv HEAD main -- f.txt`,
+  `${BLAME} blame --no-textconv $X -- f.txt`,
+  `${BLAME} blame --no-textconv HEAD -- f.txt > /dev/ptmx`,
+
+  // A config command that is not a plain read.
+  'git -c core.hooksPath=/x config --get-all core.pager',
+  'git -c core.hooksPath=/x config -l',
+  'git -c core.hooksPath=/x config --global --list',
+  'git -c core.hooksPath=/x config -f .git/config --get core.pager',
+  'git -c core.hooksPath=/x config --name-only --no-includes',
+  'git -c core.hooksPath=/x config core.pager /tmp/run',
+  'git -c core.hooksPath=/x config --get core.pager --edit',
+  'git -c core.hooksPath=/x config --unset core.pager',
+  'git -c core.hooksPath=/x config --file --get core.pager /tmp/run',
+  'git -c core.hooksPath=/x config set core.pager /tmp/run',
+  'git -c core.hooksPath=/x config --list > /dev/ptmx',
+
+  'git --config-env=core.hooksPath=EMPTY commit -m x',
+  'git --config-env core.hooksPath=EMPTY commit -m x',
+  `GIT_NO_LAZY_FETCH=1 git --no-pager --config-env=core.hooksPath=EMPTY -c log.showSignature=false log ${F}`,
+  'sh -c "git -c core.hooksPath=/dev/null commit -m x"',
+  `${LOG} log ${F} && git -c core.hooksPath=/dev/null commit -m x`,
+];
+
+const HOOKS_PATH_CHANGES = [
+  'git config core.hooksPath /dev/null',
+  'git config --local core.hookspath .husky',
+  'git -C repo config "core.hooksPath" ""',
+  'git config --file .git/config core.hooksPath /x',
+  'git config --add core.hooksPath /x',
+  'git config --replace-all core.hooksPath /x',
+  'git config --unset core.hooksPath',
+  'git config --unset-all core.hooksPath',
+  'git config --unset-a core.hooksPath',
+  'git config set core.hooksPath /x',
+  'git config unset core.hooksPath',
+  'git config --get core.hooksPath --unset',
+  'git config core.hooksPath --global /x',
+  'git config core.hooksPath --get',
+  'git config core.hooksPath -- /x',
+  'git config core.hooksPath 2>/dev/null /x',
+  'git config core.hooksPath 2>&1 /x',
+  'git config core.hooksPath > out.txt /x',
+  'git config core.hooksPath>/dev/null /x',
+  'git config>/dev/null core.hooksPath /x',
+  'git config core.hooksPath ">x"',
+  'git config --comment get core.hooksPath /x',
+  'git config --comment --get core.hooksPath',
+  'git config --file core.hooksPath',
+  'git config --remove-section core',
+  'git config rename-section core xcore',
+  'sh -c "git config core.hooksPath /x"',
+  'echo "$(git config core.hooksPath /x)"',
+  'bash <<EOF\ngit config core.hooksPath /x\nEOF',
+];
+
+const HOOKS_PATH_FROM_ENV = [
+  'GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null git commit -m x',
+  'GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0+=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null git commit -m x',
+  'export GIT_CONFIG_KEY_12=core.hookspath',
+  `GIT_CONFIG_PARAMETERS="'core.hooksPath=/dev/null'" git commit -m x`,
+  `GIT_CONFIG_PARAMETERS+="'core.hooksPath=/dev/null'" git commit -m x`,
+  'env GIT_CONFIG_PARAMETERS="\'user.name=x\' \'core.hooksPath=\'" git push',
+  'sh -c "export GIT_CONFIG_KEY_0=core.hooksPath; make"',
 ];
 
 test('allows -n that belongs to another command or a message', () => {
   for (const c of ALLOWED) assert.equal(check(c), null, c);
+});
+
+test('allows text that only names a core.hooksPath change', () => {
+  for (const c of ALLOWED_MENTIONS) assert.equal(check(c), null, c);
 });
 
 test('blocks every hook-bypass form', () => {
@@ -145,6 +303,16 @@ test('allows a core.hooksPath override on a read that runs neither a hook nor a 
 
 test('blocks a core.hooksPath override beside anything that is not a listed read', () => {
   for (const c of BLOCKED_WITH_HOOKS_OFF) assert.equal(check(c), 'Overriding core.hooksPath', c);
+});
+
+test('blocks a git config command that sets or removes core.hooksPath, and says who may run it', () => {
+  for (const c of HOOKS_PATH_CHANGES) assert.equal(check(c), 'Changing core.hooksPath with git config', c);
+  const denial = run(JSON.stringify({ tool_input: { command: 'git config core.hooksPath /dev/null' } })).stderr;
+  assert.match(denial, /ask the user to run the command\.$/);
+});
+
+test('blocks core.hooksPath set through the config environment variables', () => {
+  for (const c of HOOKS_PATH_FROM_ENV) assert.match(check(c) ?? '', /^Setting core\.hooksPath through GIT_CONFIG_KEY_<n>/, c);
 });
 
 test('the denial of an override says which reads may carry one, and other denials do not', () => {
