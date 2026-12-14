@@ -168,7 +168,7 @@ Hooks (details in `nextc-ecc/hooks/README.md`):
 - PreToolUse gates that print nothing on pass: `block-no-verify`, `config-protection`, `pre-commit-quality`.
 - `proof-gate`: notes code edits and the checks that ran after them (PostToolUse, PostToolUseFailure). When a turn ends with code changed and no check passed since, it sends Claude back once (Stop, as non-error feedback) to run the covering checks and report each command with its result; a task marked completed by an agent with unchecked edits of its own stays open once (TaskCompleted). It runs nothing itself and never blocks a tool. It skips prose, the session's scratchpad and files deleted since, and at Stop stands down while a background subagent or teammate runs (a background dev server or watcher does not count) and when the reply ends with a question; both events stand down inside `/autopilot` runs and with `PROOF_GATE=off`.
 
-Five earlier hooks were removed after measurement showed they did nothing useful; destructive commands now go through `permissions.ask` rules instead. Thirteen rarely used skills are `disable-model-invocation` (user-invoked only).
+Five earlier hooks were removed after measurement showed they did nothing useful; destructive commands now go through `permissions.ask` rules instead. Nine rarely used skills are `disable-model-invocation` (user-invoked only).
 
 ### nextc-claude-toolbox
 

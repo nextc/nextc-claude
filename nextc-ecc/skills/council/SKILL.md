@@ -22,7 +22,7 @@ Decision, the options (named, concrete), constraints, and what counts as success
 - Pragmatist: cost, speed, operations, who maintains it in six months.
 - Critic: failure modes, edge cases, what breaks first and how it is noticed.
 
-Use `model: "opus"` for a voice only when the decision is architectural or irreversible. Each voice returns at most 250 words, in this shape, and must cite evidence (file:line, command output, doc URL); a claim without a source is labeled opinion:
+Use `model: "opus"` for a voice only when the decision is architectural or irreversible. Each voice returns about 250 words in this shape, cutting narrative before evidence, and must cite evidence (file:line, command output, doc URL); a claim without a source is labeled opinion:
 
 ```
 Preferred option:

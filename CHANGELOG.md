@@ -15,8 +15,15 @@ All notable changes to nextc-claude are documented here, grouped by date.
 
 ### Fixed
 - **Naming a `core.hooksPath` change in text is not blocked.** The two new rules apply to commands, to `$(...)` text and to what `sh -c`, `bash -c`, `eval` or a shell here-document runs; a commit message, a pull-request body or an `echo` or `grep` argument that mentions `git config core.hooksPath <dir>` passes. Text that quotes a `--no-verify` or override command is still blocked, as before. 79 everyday commands gave the same verdict from the released script and the new one, with none blocked.
+- **`docs/plugins.md` said thirteen `nextc-ecc` skills are user-invoked only; nine are** (counted from `disable-model-invocation: true` in `nextc-ecc/skills/*/SKILL.md`).
+
+### Changed
+These entries apply the prompt audit of 2026-12-13 (text written for older models, and instructions the repository had outgrown). Each behaviour change is its own commit so it can be dropped alone; none was measured on the lead model.
+- **`doc-keeper` states its real-data rule once, in plain sentences.** `nextc-core/agents/doc-keeper.md` loses the capitals (CRITICAL, NEVER, MUST) and the four closing lines that repeated what its steps already say (no speculative content, keep QC test cases, append-only changelog, keep glossary definitions). Those four stay where they apply, in the section and steps that own them.
+- **Two word caps became targets.** `/council` voices (`nextc-ecc/skills/council/SKILL.md`) and `aso-observer`'s competitive file (`nextc-aso/agents/aso-observer.md`) said "at most 250 words" and "at most 400 words"; they now say about that many, cutting narrative before evidence. Eight other word budgets in `nextc-aso` (topic outputs, `/aso-naming`, `/aso-edge-tactics`) keep their `≤` form.
 
 ### Not verified
+- **A Bash call with no git command in it does not reach `block-no-verify`**, now stated in `nextc-ecc/hooks/README.md`. The hook is registered with `if: Bash(git *)`, and Claude Code's hooks reference says such a hook runs when any subcommand of the call matches, so the rule for `GIT_CONFIG_KEY_<n>` and `GIT_CONFIG_PARAMETERS` applies only when a git command is in the same call. Read from the docs, not tested; widening the `if` would start the hook on every Bash call.
 - **What the hook still cannot see**, stated in its header and in `nextc-ecc/hooks/README.md`: it reads the text of one Bash command, so a script file, an edit to a git config file, a git alias, a `git-<command>` binary, a flag that arrives through a variable (`git commit $FLAGS`), and a pager an earlier command gave a terminal to are out of its sight. No override command was ever run end to end with hooks off; each link was run on its own in a scratch repository.
 
 ## 2026-12-13
