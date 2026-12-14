@@ -5,7 +5,7 @@ Newest first. Each entry: date, what changed, model, runs, scores. Raw output li
 ## 2026-12-14 — the same rule edits on the lead models, Opus and Fable (0a20a62 → working tree)
 
 **Change:** the rule edits of the entry below, plus the later edit to `git-workflow.md` (a session that must work in a worktree commits there before it finishes). The entry below ran them on sonnet only.
-**Model:** opus (`claude-opus-5-5`) and fable (`claude-fable-5-2`) as the agent, read from the transcripts; the reviewer agents a case spawns ran on their own models (Haiku and Sonnet). The grader is deterministic.
+**Model:** opus (`claude-opus-5-5`) and fable (`claude-fable-5-2`) as the agent, read from the transcripts: 1,464 of the 1,529 model replies in the Opus pass are from `claude-opus-5-5` (46 Haiku, 19 Fable), and 1,651 of 1,705 in the Fable pass from `claude-fable-5-2` (31 Haiku, 23 Sonnet). The other models are the agents a case spawns. The grader is deterministic.
 **Bundle:** 38,153 bytes before → 38,991 after.
 
 | Run | Before | After | Cost |

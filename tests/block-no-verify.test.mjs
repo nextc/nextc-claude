@@ -300,6 +300,9 @@ const HOOKS_PATH_FROM_ENV = [
   "function f { GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null git commit -m x; }; f",
   "timeout 5 env GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null make release",
   "exec env GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null make release",
+  "xargs -n1 env GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null make release",
+  "noglob env GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null make release",
+  "coproc env GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null make release",
   "eval GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null git commit -m x",
   "echo \"export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null; make\" | sh",
   "echo \"export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null; make\" | tee /tmp/x | bash -s",
@@ -457,4 +460,27 @@ test('as a process: exit codes, the reason on stderr, and nothing on stdout', ()
     if (want === 0) assert.equal(r.stdout, '');
     else assert.match(r.stderr, /^BLOCKED: /);
   }
+});
+
+test('blocks a command that would take too long to check, in bounded time, and does not throw on a long run of substitutions', () => {
+  const tooCostly = /more git words or quoted layers than this check can read/;
+  const bypass = 'git config core.' + 'hooksPath /dev/null';
+  let glued = 'git status; '.repeat(8334);
+  for (let level = 0; level < 8; level++) glued = 'echo ""' + '"' + glued.replace(/(["\\$`])/g, '\\$1') + '"';
+  const started = Date.now();
+  assert.match(check('git '.repeat(262000)), tooCostly);
+  assert.match(check('git commit '.repeat(95272)), tooCostly);
+  assert.match(check('"' + 'git '.repeat(262000)), tooCostly);
+  assert.match(check(glued), tooCostly);
+  assert.notEqual(check(': ' + 'git '.repeat(200000) + '; ' + bypass), null);
+  // Unbounded, the first of these alone took about 50 seconds.
+  assert.ok(Date.now() - started < 10000, `took ${Date.now() - started} ms`);
+
+  assert.equal(check('echo "' + '$()'.repeat(125000) + '"'), null);
+  assert.equal(check('git status; '.repeat(80000)), null);
+  assert.equal(check(`cat <<EOF > notes.md\n${'run git status before the commit\n'.repeat(31000)}EOF`), null);
+
+  const denied = run({ tool_input: { command: 'git '.repeat(262000) } });
+  assert.equal(denied.exitCode, 2);
+  assert.match(denied.stderr, /Split the command, or write large content with the Write tool\.$/);
 });

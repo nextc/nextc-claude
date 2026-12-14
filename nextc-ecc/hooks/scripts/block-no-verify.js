@@ -23,7 +23,9 @@
  * pipe (`eval "$(echo ...)"`, a variable, `tee >(sh)`, `| source /dev/stdin`), a
  * command split across separately quoted arguments that a pipe joins
  * (`echo "git config core.hooksPath" /dev/null | sh`), a shell it does not name
- * (`fish`, `$SHELL`), and a pager that an earlier command gave a terminal to
+ * (`fish`, `$SHELL`), a wrapper it does not list in front of `env` or a shell
+ * (`stdbuf -oL env ...`, `| setsid sh`), a shell function that stands for either
+ * (`f() { sh; }; echo ... | f`), and a pager that an earlier command gave a terminal to
  * (`exec >/dev/ptmx` with pager.config set) on an allowed `git config` read.
  *
  * Exit codes:
@@ -80,9 +82,12 @@ const WRAPPER_ARGUMENT = /^(-.*|\d+(\.\d+)?[smhd]?)$/;
 // Commands that run the command given in their arguments, so a shell among those arguments is a shell that runs.
 const SHELL_CARRIERS = new Set(['sudo', 'doas', 'env', 'xargs']);
 
+const TOO_COSTLY_REASON = 'A command with more git words or quoted layers than this check can read';
+const TOO_COSTLY_HINT = ' Split the command, or write large content with the Write tool.';
 const HINTS = new Map([
   [HOOKS_PATH_REASON, HOOKS_PATH_HINT],
   [CONFIG_WRITE_REASON, CONFIG_WRITE_HINT],
+  [TOO_COSTLY_REASON, TOO_COSTLY_HINT],
 ]);
 
 // Reads that may carry an override.
@@ -257,7 +262,8 @@ function lex(src) {
       // SECURITY: an escaped quote does not close a double-quoted string; ending it there would hide the words after it.
       const end = closingQuote(src, i);
       const text = src.slice(i + 1, end);
-      if (ch === '"') substitutions.push(...substitutionsIn(text));
+      // ASSUMPTION: a loop, not `push(...list)`: one string can hold more substitutions than a call takes arguments.
+      if (ch === '"') for (const body of substitutionsIn(text)) substitutions.push(body);
       const quoted = ch === '"' ? unescapeDoubleQuoted(text) : text;
       cmd.quoted.push(quoted);
       word = (word ?? '') + quoted;
@@ -544,28 +550,40 @@ function checkGitCommand(cmd, at, enforceNewRules) {
   return null;
 }
 
-function checkCommand(cmd, enforceNewRules) {
+function checkCommand(cmd, enforceNewRules, budget) {
   if (enforceNewRules && setsHooksPathInEnv(cmd.words)) return ENV_REASON;
   // SECURITY: every word that names git is checked, not only the first; an earlier word ending in
   // `/git` (`GIT_DIR=/tmp/git git commit -n`) would otherwise stand in for the command and hide it.
   for (let at = 0; at < cmd.words.length; at++) {
-    const reason = isGit(cmd.words[at]) ? checkGitCommand(cmd, at, enforceNewRules) : null;
+    if (!isGit(cmd.words[at])) continue;
+    // Each git word is checked against the whole command, so its cost is the length of the command.
+    budget.spent += cmd.words.length;
+    if (budget.spent > MAX_WORK) return TOO_COSTLY_REASON;
+    const reason = checkGitCommand(cmd, at, enforceNewRules);
     if (reason) return reason;
   }
   return null;
 }
 
 const MAX_DEPTH = 8;
+// SECURITY: thousands of git words in one command, or text quoted again at each of 8 levels, take minutes to check, and
+// padding placed before a bypass keeps the check from reaching it in time. Past this much work the command is blocked unread.
+// MAGIC: 16 inputs of the largest size, in characters read plus words compared; a 1 MB command of ordinary shape
+// (a here-document, 80,000 git commands in a row) measured between 1 and 2.2.
+const MAX_WORK = 16 * MAX_STDIN;
 
 /**
  * `isCode` is false for text that is only quoted (a commit message, an `echo` or `grep` argument).
  * The config-write and environment rules skip such text, so naming them in a message is not blocked.
+ * `budget` counts the work done for one command across every nested call.
  */
-function check(src, depth = 0, isCode = true) {
+function check(src, depth = 0, isCode = true, budget = { spent: 0 }) {
   if (depth > MAX_DEPTH) return null;
+  budget.spent += src.length;
+  if (budget.spent > MAX_WORK) return TOO_COSTLY_REASON;
   const { commands, substitutions, groups } = lex(src);
   for (const cmd of commands) {
-    const reason = checkCommand(cmd, isCode);
+    const reason = checkCommand(cmd, isCode, budget);
     if (reason) return reason;
   }
   // SECURITY: quoted text can be a command (sh -c, eval, "$(...)"), so it is checked too;
@@ -583,12 +601,12 @@ function check(src, depth = 0, isCode = true) {
     const cmd = commands[at];
     const runsQuoted = isCode && (cmd.words.some((w) => SHELL_RUNNERS.test(w)) || pipedIntoShell[at]);
     for (const text of cmd.quoted) {
-      const reason = MENTIONS_GIT.test(text) ? check(text, depth + 1, runsQuoted) : null;
+      const reason = MENTIONS_GIT.test(text) ? check(text, depth + 1, runsQuoted, budget) : null;
       if (reason) return reason;
     }
   }
   for (const body of substitutions) {
-    const reason = MENTIONS_GIT.test(body) ? check(body, depth + 1, isCode) : null;
+    const reason = MENTIONS_GIT.test(body) ? check(body, depth + 1, isCode, budget) : null;
     if (reason) return reason;
   }
   return null;
