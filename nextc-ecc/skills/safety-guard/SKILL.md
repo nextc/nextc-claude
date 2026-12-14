@@ -2,7 +2,7 @@
 name: safety-guard
 description: Explains which guards actually exist in this setup and adds a temporary, project-scoped restriction (ask or deny permission rules) for a risky session. Use when about to touch production, run migrations or deploys, or let an agent work in a part of the tree that must not change.
 when_to_use: |
-  Triggers: "lock this down", "production mode", "don't let it touch X", "guard rails", "I'm nervous about this script", "freeze this folder". Skip for unattended runs (use `/autopilot`, which has its own sandbox) and for a hard security boundary (that needs the OS sandbox, not permission rules).
+  Triggers: "lock this down", "production mode", "don't let it touch X", "I'm nervous about this script", "freeze this folder". Skip for unattended runs (use `/autopilot`, which has its own sandbox) and for a hard security boundary (that needs the OS sandbox, not permission rules).
 allowed-tools: Read Edit Write Bash
 ---
 

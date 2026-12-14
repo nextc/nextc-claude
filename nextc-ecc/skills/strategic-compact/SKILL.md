@@ -2,7 +2,7 @@
 name: strategic-compact
 description: Keeps a long session cheap and coherent by deciding what to do about context size and recording what a compaction would lose. Use when context is high, compactions are piling up, or the task is changing.
 when_to_use: |
-  Triggers: "compact", "context is getting heavy", "fresh start", "starting something new", "is this session too long", the `/context` grid or status line shows context high, or this is the second compaction on the same task. Skip when the work is mid-edit with a clear next step and context is not high; never raise it twice in one session after the user declines.
+  Triggers: "context is getting heavy", "fresh start", "is this session too long", context shown high in `/context` or the status line, or a second compaction on the same task. Skip when the work is mid-edit with a clear next step and context is not high; never raise it twice in one session after the user declines.
 allowed-tools: Read Write Edit Bash Glob
 ---
 

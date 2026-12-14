@@ -2,7 +2,7 @@
 name: search-first
 description: Checks the repo and the right package registry for an existing solution, and judges candidates on maintenance, license, platform support and size, before custom code or a new dependency is written. Use when about to add a dependency or hand-write common infrastructure such as auth, payments, uploads, caching, charts or parsing.
 when_to_use: |
-  Triggers: "is there a package for", "before we build this", "add X support", Claude about to write a utility that sounds solved (date handling, retry, state management, markdown, image resize). Skip for app-specific logic, for packages the user already named and approved, and when the repo already has the helper.
+  Triggers: "is there a package for", "before we build this", or Claude about to write a utility that sounds solved (date handling, retry, markdown, image resize). Skip for app-specific logic, for packages the user already named and approved, and when the repo already has the helper.
 allowed-tools: Read Grep Glob Bash WebFetch WebSearch
 ---
 

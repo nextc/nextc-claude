@@ -4,11 +4,8 @@ description: >
   Turn a product concept into ranked, collision-checked app name and subtitle candidates, with the
   collision evidence dated and taken from live store searches. Use when naming a product before
   launch, validating a working name, renaming an app, or naming a sister app.
-when_to_use: >
-  Triggers: "name my app", "app name ideas", "is this name taken", "rename the app", "validate this
-  name", "title and subtitle options", "/aso-naming", "/aso-naming --rename <name>",
-  "/aso-naming --validate <name>", "/aso-naming --from-proposal". Skip for optimizing an existing
-  listing's keywords and metadata (use /aso-pipeline).
+when_to_use: |
+  Triggers: "name my app", "app name ideas", "is this name taken", "rename the app", "title and subtitle options". Skip for optimizing an existing listing's keywords and metadata (use /aso-pipeline).
 argument-hint: "[concept] | --validate <name> | --rename <current-name> | --from-proposal  [--countries us,gb] [--out <path>] [--auto]"
 allowed-tools: AskUserQuestion Read Write Edit Glob Grep Bash
 ---

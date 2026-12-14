@@ -4,12 +4,8 @@ description: >
   App Store and Google Play optimization for one app, built from live store data: what to change in
   the listing, why, and proposed metadata that passes the store limits. Use when optimizing,
   auditing or launching an App Store or Google Play listing.
-when_to_use: >
-  Triggers: "ASO", "optimize my App Store listing", "improve store ranking", "keywords for my app",
-  "audit our listing", "App Store metadata", "subtitle and keywords", "Play Store listing",
-  "prepare the store listing for launch", "/aso-pipeline run|audit|express|status".
-  Skip for naming or renaming the app (use /aso-naming) and for the playbook gap audit
-  (use /aso-edge-tactics).
+when_to_use: |
+  Triggers: "optimize my App Store listing", "improve store ranking", "keywords for my app", "audit our listing", "prepare the store listing for launch". Skip for naming or renaming the app (use /aso-naming) and for the playbook gap audit (use /aso-edge-tactics).
 argument-hint: "[run|audit|express|status] [--auto] [intake answers, e.g. app=1044867788 countries=us,gb decision=update]"
 allowed-tools: Agent AskUserQuestion Read Write Edit Glob Grep Bash Skill ToolSearch
 ---

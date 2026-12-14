@@ -2,7 +2,7 @@
 name: flutter-kickoff
 description: Turn a product proposal into a scaffolded Flutter project whose architecture and task docs are specific to that product. Use when starting a new Flutter app from docs/proposal.md or from a description.
 when_to_use: |
-  Triggers: "/flutter-kickoff", "kick off the Flutter app", "scaffold the project from the proposal", "start the Flutter project", "proposal to code". Also resumes an interrupted kickoff when `.kickoff/state.json` exists. Skip for adding features to an existing app (use /feature-dev), for Unity games (use /unity-kickoff), and when no product idea exists yet (use /product-explore).
+  Triggers: "kick off the Flutter app", "scaffold the project from the proposal", "start the Flutter project"; also resumes an interrupted kickoff when `.kickoff/state.json` exists. Skip for adding features to an existing app (use /feature-dev), for Unity games (use /unity-kickoff), and when no product idea exists yet (use /product-explore).
 argument-hint: "[--auto] [--proposal path] [--dir path] [--org id] [--docs-only] [--stop-after step] [--ios-signing team]"
 user-invocable: true
 allowed-tools: Bash Read Write Edit Glob Grep Agent

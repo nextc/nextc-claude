@@ -2,7 +2,7 @@
 name: flutter-l10n-translate
 description: Translate untranslated Flutter ARB keys into the project's locales, incrementally. Use when adding a locale, translating new strings, or running step 4 of the l10n pipeline.
 when_to_use: |
-  Triggers: "translate locales", "translate to Japanese", "add a language", "/flutter-l10n-translate". Skip for checking existing translations (use /flutter-l10n-verify).
+  Triggers: "translate locales", "translate to Japanese", "add a language". Skip for checking existing translations (use /flutter-l10n-verify).
 argument-hint: "[--locale=ja] [--all] [--force] [--dry-run] [--api]"
 user-invocable: true
 allowed-tools: Agent Read Write Edit Bash Grep Glob

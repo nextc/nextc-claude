@@ -2,7 +2,7 @@
 name: council
 description: Settles a real fork between stated options using independent, evidence-citing voices, and returns a decision table with a recommendation. Use when two or more credible options exist and the choice is costly to reverse.
 when_to_use: |
-  Triggers: "A or B?", "I keep flip-flopping", "second opinion on this decision", "council", "go / no-go". Needs stated options; if the user has none, derive 2-3 first. Skip for code review (`/code-review`), implementation planning (`planner`), architecture design (`architect`), or choices that are cheap to reverse; just pick.
+  Triggers: "A or B?", "I keep flip-flopping", "second opinion on this decision", "go / no-go". Needs stated options; if the user has none, derive 2-3 first. Skip for code review (`/code-review`), implementation planning (`planner`), architecture design (`architect`), and choices that are cheap to reverse.
 allowed-tools: Agent Read Glob Grep WebFetch
 ---
 

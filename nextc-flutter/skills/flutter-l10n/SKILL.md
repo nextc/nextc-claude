@@ -2,7 +2,7 @@
 name: flutter-l10n
 description: Run the full Flutter localization pipeline (audit, harmonize, extract, translate, verify, status) with a review pause at each approval gate. Use when localizing a Flutter app, adding translations, or running the whole l10n workflow.
 when_to_use: |
-  Triggers: "localize the app", "run the l10n pipeline", "add translations", "/flutter-l10n". Skip for a single step (use the step's own skill) or non-Flutter projects.
+  Triggers: "localize the app", "run the l10n pipeline", "add translations". Skip for a single step (use the step's own skill) or non-Flutter projects.
 user-invocable: true
 allowed-tools: Agent Skill Read Write Edit Bash Grep Glob
 paths: ["**/pubspec.yaml", "**/lib/**/*.dart", "**/l10n/*.arb"]

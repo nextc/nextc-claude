@@ -2,7 +2,7 @@
 name: product-explore
 description: Turn a product idea into a short, sourced decision memo that recommends build, validate first, pivot or do not build, and names the cheapest test of the idea. Use when a founder or team must decide whether, or what, to build.
 when_to_use: |
-  Triggers: "should I build this", "validate this idea", "is this a real product", "is anyone already doing this", "explore this product idea", "competitor scan", "what's the cheapest way to test this", "update the proposal with what I learned", "/product-explore". Also after /idea-explore when the user now faces a build decision. Skip for multi-lens analysis of a problem with no build decision yet (use /idea-explore), for scaffolding from an existing proposal (/flutter-kickoff, /unity-kickoff), and for building features (/feature-dev).
+  Triggers: "should I build this", "validate this idea", "is this a real product", "is anyone already doing this", "competitor scan", "what's the cheapest way to test this", "update the proposal with what I learned"; also after /idea-explore when the user now faces a build decision. Skip for multi-lens analysis with no build decision yet (use /idea-explore), for scaffolding from an existing proposal (/flutter-kickoff, /unity-kickoff), and for building features (/feature-dev).
 argument-hint: "[idea] [--fast | --update [what you learned]] [--topic \"topic\"] [--auto]"
 user-invocable: true
 allowed-tools: Agent AskUserQuestion Read Write Edit Glob Grep WebSearch WebFetch Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/evidence-check.mjs *)

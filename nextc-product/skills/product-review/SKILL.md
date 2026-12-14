@@ -2,7 +2,7 @@
 name: product-review
 description: Check a shipped product against the experiment thresholds and kill criteria in its decision memo, using real numbers, and say what the memo's own rules imply. Use when a product from /product-explore has users or store data and the team wants to know whether its kill criteria fired.
 when_to_use: |
-  Triggers: "did we hit our kill criteria", "review the product against the memo", "are the experiment thresholds met", "should we keep going or pivot", "check the numbers against the proposal", "/product-review". Skip for deciding whether to build (use /product-explore), for updating the memo with what you learned (use /product-explore --update), for store listing work (use /aso-pipeline), and for general analytics questions with no memo.
+  Triggers: "did we hit our kill criteria", "review the product against the memo", "are the experiment thresholds met", "should we keep going or pivot". Skip for deciding whether to build or updating the memo (use /product-explore), for store listing work (use /aso-pipeline), and for analytics questions with no memo.
 argument-hint: "[--memo docs/proposal.md] [--as-of YYYY-MM-DD] [--data-dir <dir>] [--auto]"
 user-invocable: true
 allowed-tools: Agent AskUserQuestion Read Glob Grep ToolSearch Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/review-check.mjs *) Edit(docs/product-review/**) mcp__claude_ai_Google_Cloud_BigQuery__list_dataset_ids mcp__claude_ai_Google_Cloud_BigQuery__list_table_ids mcp__claude_ai_Google_Cloud_BigQuery__get_table_info

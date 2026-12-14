@@ -2,7 +2,7 @@
 name: accessibility
 description: Designs and audits UI for WCAG 2.2 AA on web and native (screen readers, keyboard and switch access, target size, contrast), with exact roles, labels and traits. Use when building UI components, setting up a design system, or auditing a UI for inclusive access.
 when_to_use: |
-  Triggers: "accessibility", "a11y", "WCAG", "screen reader", "keyboard navigation", "focus order", "contrast", "target size", an accessible component or a UI audit. Skip for purely visual polish (use /interface-polish) and for backend work.
+  Triggers: "accessibility", "a11y", "WCAG", "screen reader", "keyboard navigation", "focus order", an accessible component or a UI audit. Skip for purely visual polish (use /interface-polish) and for backend work.
 user-invocable: true
 ---
 

@@ -5,7 +5,7 @@ description: >
   redundant or inconsistent text, deduplicating strings, or ensuring uniform tone and
   terminology across the app.
 when_to_use: |
-  Triggers: "harmonize text", "deduplicate strings", "consistent wording", "/flutter-l10n-harmonize".
+  Triggers: "harmonize text", "deduplicate strings", "consistent wording".
 user-invocable: true
 allowed-tools: Read Write Edit Bash Grep Glob
 paths: ["**/pubspec.yaml", "**/l10n/*.arb"]

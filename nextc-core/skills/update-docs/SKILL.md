@@ -2,7 +2,7 @@
 name: update-docs
 description: Sync project docs with the current codebase state by spawning the doc-keeper agent. Use when features were completed, bugs fixed, or changes affect documentation.
 when_to_use: |
-  Use after completing features, fixing bugs, or making changes that affect documentation. Triggers: "update the docs", "sync docs", "docs are stale", "doc-keeper", "/update-docs", "make sure docs match the code". Skip for README-only typo fixes.
+  Triggers: "update the docs", "sync docs", "docs are stale", "make sure docs match the code". Skip for README-only typo fixes.
 user-invocable: true
 allowed-tools:
   - Bash

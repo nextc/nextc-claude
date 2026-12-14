@@ -2,7 +2,7 @@
 name: idea-explore
 description: Examine a problem or product concept through the analysis lenses that fit it, grounded in sourced evidence, and reach one recommendation with next tests. Use when an idea needs several perspectives before anyone commits to building it.
 when_to_use: |
-  Triggers: "explore this idea", "look at this from different angles", "multiple frameworks", "JTBD / blue ocean / Wardley / 7 powers on this", "stress-test this concept", "should I pursue this", "deep idea analysis", "/idea-explore". Skip when the user already faces a concrete build decision and wants a proposal (use /product-explore, which can import this run's evidence), and for technical design choices.
+  Triggers: "explore this idea", "look at this from different angles", "JTBD / blue ocean / Wardley / 7 powers on this", "stress-test this concept", "should I pursue this". Skip when the user already faces a concrete build decision (use /product-explore, which can import this run's evidence) and for technical design choices.
 argument-hint: "[question or idea] [--slug name] [--auto]"
 user-invocable: true
 allowed-tools: Agent AskUserQuestion Read Write Edit Glob Grep WebSearch WebFetch Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/evidence-check.mjs *)

@@ -5,7 +5,7 @@ description: >
   Use when checking for untranslated strings, auditing text quality, or as the first step
   of the l10n pipeline.
 when_to_use: |
-  Triggers: "audit my text", "find hardcoded strings", "check text consistency", "/flutter-l10n-audit".
+  Triggers: "audit my text", "find hardcoded strings", "check text consistency".
 user-invocable: true
 allowed-tools: Read Grep Glob Bash Write Edit
 paths: ["**/pubspec.yaml", "**/lib/**/*.dart"]

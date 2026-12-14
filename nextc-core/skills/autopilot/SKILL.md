@@ -2,8 +2,7 @@
 name: autopilot
 description: Carry out an approved plan without the user, then report every question, answer and decision made along the way. Use when the user wants a plan executed unattended, "autopilot", or "run this plan without me".
 when_to_use: |
-  Triggers: "/autopilot", "autopilot this plan", "run the release plan without me", "do everything and report when done", "auto pilot mode", "don't ask me, just finish it". Also `/autopilot status <run>` and `/autopilot report <run>`.
-  Skip for a single feature the user will watch (use /feature-dev), for a plan that doesn't exist yet (use /blueprint first), and for anything whose main step is a store upload or a git push, which autopilot never does.
+  Triggers: "autopilot this plan", "run the release plan without me", "do everything and report when done", "don't ask me, just finish it". Skip for a single feature the user will watch (use /feature-dev), for a plan that doesn't exist yet (use /blueprint first), and for anything whose main step is a store upload or a git push, which autopilot never does.
 argument-hint: "plan <plan-file> | run <run-dir> | status <run-id> | report <run-id>"
 user-invocable: true
 allowed-tools: Agent AskUserQuestion Read Glob Grep Bash Edit Write Skill

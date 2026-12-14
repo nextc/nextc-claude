@@ -2,7 +2,7 @@
 name: team-feature-dev
 description: Build a feature with a team of parallel specialist agents coordinated through a shared task list. Use when a feature splits into 3+ independent sub-tasks across layers.
 when_to_use: |
-  Triggers: "team build", "team feature", "team-feature-dev", "parallel build", or a feature with 4+ files across independent layers (model, provider, screen, navigation). Skip for 1-3 file features or strictly sequential work (use /feature-dev), bug fixes (/bug-fix), and cleanup (/cleanup).
+  Triggers: "team build", "team feature", "parallel build", or a feature with 4+ files across independent layers (model, provider, screen, navigation). Skip for 1-3 file features or strictly sequential work (use /feature-dev), bug fixes (/bug-fix), and cleanup (/cleanup).
 argument-hint: "[feature description]"
 user-invocable: true
 allowed-tools: Agent AskUserQuestion Read Glob Grep Bash Edit Write Skill SendMessage TaskCreate TaskUpdate TaskList TaskGet TaskStop

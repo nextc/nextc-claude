@@ -2,7 +2,7 @@
 name: skill-audit
 description: Deep audit of skill quality against current skill-creator best practices. Use when you have just written or modifying a skill, or before a release.
 when_to_use: |
-  Use after writing or modifying a skill, before a release, or when reviewing skill quality. Triggers: "audit my skills", "check skill quality", "are my skills well-written", "/skill-audit", "skill best practice check", or after adding new SKILL.md files.
+  Triggers: "audit my skills", "check skill quality", "are my skills well-written", or new SKILL.md files before a release.
 user-invocable: true
 argument-hint: "[plugin-name]"
 allowed-tools: Bash Read Glob Grep

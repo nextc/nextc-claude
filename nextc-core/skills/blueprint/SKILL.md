@@ -2,7 +2,7 @@
 name: blueprint
 description: Turn a one-line objective into a cold-start-executable, multi-PR construction plan for work that spans several sessions or agents. Use when a task is too big for one PR or one session.
 when_to_use: |
-  Use when a task is too big for one PR or one session — a feature that breaks into multiple PRs, a refactor or migration across many files/sessions, or work coordinated across sub-agents where context loss between sessions would cause rework. Triggers: "plan this", "give me a roadmap", "blueprint", "break this into PRs", "how do we sequence this", "multi-step plan". Skip when the task fits one PR / fewer than ~3 tool calls, or the user says "just do it" — use the `planner` agent or `/feature-dev` instead.
+  Triggers: "give me a roadmap", "blueprint", "break this into PRs", "how do we sequence this", or a refactor or migration that spans several PRs or sessions. Skip when the task fits one PR or the user says "just do it"; use the `planner` agent or /feature-dev instead.
 allowed-tools: Agent Read Write Edit Grep Glob Bash
 ---
 

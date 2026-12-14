@@ -2,7 +2,7 @@
 name: adversarial-review
 description: Two-independent-reviewer gate for high-stakes artifacts that are not a plain diff (specs, migrations, security-sensitive designs, release checklists), or for a diff where the user wants two separate passes. Use when a missed defect would be costly and one author-adjacent pass is not enough.
 when_to_use: |
-  Triggers: "make sure this is right", "review this twice", "is this safe to ship" (for a plan, spec, migration, release checklist), "adversarial review". Skip for an ordinary diff (use built-in `/code-review`, which reviews in a fresh subagent and can verify findings, and `/security-review`), for drafts, and for anything a build/test/lint decides.
+  Triggers: "review this twice", "adversarial review", or "is this safe to ship" about a plan, spec, migration or release checklist. Skip for an ordinary diff (use the built-in `/code-review` and `/security-review`), for drafts, and for anything a build, test or lint decides.
 allowed-tools: Agent Read Grep Glob Bash
 ---
 

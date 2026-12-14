@@ -4,11 +4,8 @@ description: >
   Audit an app's live store presence against the high-leverage ASO playbook and report which moves
   it is missing, using the live listing and observed store data as evidence. Use when looking for
   missed ASO opportunities beyond keywords and metadata, or for a quarterly re-check.
-when_to_use: >
-  Triggers: "what ASO moves are we missing", "edge tactics", "advanced ASO audit", "custom product
-  pages", "in-app events for search", "quarterly ASO review", "/aso-edge-tactics",
-  "/aso-edge-tactics full". Skip for keyword and metadata work (use /aso-pipeline) and for naming
-  (use /aso-naming).
+when_to_use: |
+  Triggers: "what ASO moves are we missing", "advanced ASO audit", "custom product pages", "in-app events for search", "quarterly ASO review". Skip for keyword and metadata work (use /aso-pipeline) and for naming (use /aso-naming).
 argument-hint: "[eight-moves|full] [app=<id|bundleId>] [countries=us] [--auto]"
 allowed-tools: AskUserQuestion Read Write Edit Glob Grep Bash
 ---

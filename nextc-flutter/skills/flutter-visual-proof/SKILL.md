@@ -2,7 +2,7 @@
 name: flutter-visual-proof
 description: Render the Flutter screens a change touched to PNG without a simulator, per locale and text scale, so Claude can look at them. Use when a UI change needs a visual check or translations may overflow.
 when_to_use: |
-  Use when a UI change needs to be seen, a layout or design.md match is in question, or translated text may overflow. Triggers: "show me the screen", "visual proof", "render the screens", "check overflow in all locales", "does this match the design", "/flutter-visual-proof". Arguments: screen ids, `--locales`, `--scales`, `--dark`, `--size`, `--all`. Skip for Unity projects, for anything that needs real device behavior (platform views, real network images, device safe areas, gestures), for performance, and for projects whose goal is a test suite (use the project's tests).
+  Triggers: "show me the screen", "visual proof", "render the screens", "check overflow in all locales", "does this match the design". Skip for Unity projects, for anything that needs real device behavior (platform views, network images, safe areas, gestures), for performance, and for projects whose goal is a test suite (use the project's tests).
 argument-hint: "[screen-id ...] [--locales en,de] [--scales 1.0,1.5] [--dark] [--size 390x844] [--all]"
 user-invocable: true
 allowed-tools: Bash Read Edit Write Glob Grep

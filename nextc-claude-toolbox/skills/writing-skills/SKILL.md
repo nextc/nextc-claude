@@ -2,7 +2,7 @@
 name: writing-skills
 description: Author or revise a skill by pressure-testing it against real agent behavior so it actually changes what agents do. Use when creating or editing a skill, or when an agent ignores one.
 when_to_use: |
-  Use when creating a new skill, editing an existing skill, or deciding whether a skill is ready to ship. Triggers: "write a skill", "create a skill", "improve this skill", "why isn't this skill working", "the agent ignores this skill", "make this skill bulletproof". Pairs with the `skill-authoring.md` rule (frontmatter discipline) and the `/validate` and `skill-audit` skills.
+  Triggers: "write a skill", "improve this skill", "why isn't this skill working", "the agent ignores this skill", or deciding whether a skill is ready to ship.
 allowed-tools: Read Write Edit Agent Bash Grep Glob
 ---
 

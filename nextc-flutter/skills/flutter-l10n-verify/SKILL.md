@@ -5,7 +5,7 @@ description: >
   catch cross-locale inconsistencies, untranslated domain terms, code-switching, and dead
   keys.
 when_to_use: |
-  Triggers: "verify translations", "check translation consistency", "find dead keys", "/flutter-l10n-verify".
+  Triggers: "verify translations", "check translation consistency", "find dead keys".
 user-invocable: true
 allowed-tools: Read Write Edit Bash Grep Glob
 paths: ["**/pubspec.yaml", "**/l10n/*.arb"]

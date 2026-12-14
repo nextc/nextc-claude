@@ -2,7 +2,7 @@
 name: unity-kickoff
 description: Turn a game proposal into a scaffolded Unity C# project whose architecture and task docs are specific to that game. Use when starting a new Unity game from docs/proposal.md or from a description.
 when_to_use: |
-  Triggers: "/unity-kickoff", "kick off the Unity game", "scaffold the Unity project from the proposal", "start the Unity project", "proposal to Unity". Also resumes an interrupted kickoff when `.kickoff/state.json` exists. Skip for adding features to an existing project (use /feature-dev), for Flutter apps (use /flutter-kickoff), for building a project (use /unity-build), and when no game idea exists yet (use /product-explore).
+  Triggers: "kick off the Unity game", "scaffold the Unity project from the proposal", "start the Unity project"; also resumes an interrupted kickoff when `.kickoff/state.json` exists. Skip for adding features to an existing project (use /feature-dev), for Flutter apps (use /flutter-kickoff), for building a project (use /unity-build), and when no game idea exists yet (use /product-explore).
 argument-hint: "[--auto] [--proposal path] [--dir path] [--org id] [--editor version] [--docs-only] [--stop-after step]"
 user-invocable: true
 allowed-tools: Bash Read Write Edit Glob Grep Agent
