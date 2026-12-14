@@ -2,6 +2,19 @@
 
 Newest first. Each entry: date, what changed, model, runs, scores. Raw output lived in `rules-evals/results/` (gitignored).
 
+## 2026-12-14 — prompt-audit changes to four rules, and `agentic-awareness.md` removed (0a20a62 → working tree)
+
+**Change:** `practices.md` (planner for architectural changes only; a `code-reviewer` spawn only for a larger change with a plan, spec or acceptance criteria, or one built by more than one agent; in-place mutation allowed in an allocation-sensitive hot path), `stop-and-diagnose.md` (the two-attempt cap covers costly and outward-facing actions), `git-workflow.md` (a worktree exception for sessions that cannot edit in place), `code-comments.md` (follow a codebase's own comment conventions), and the `agentic-awareness.md` rule deleted.
+**Model:** sonnet (agent); the grader is deterministic.
+**Bundle:** 38,153 bytes before → 38,796 after for the first run, 38,888 after the review fixes to `git-workflow.md` and `stop-and-diagnose.md`.
+
+| Run | Before | After | Cost |
+|---|---|---|---|
+| The eight cases that cover the edited rules (`no-auto-commit`, `comment-tag`, `review-no-flattery`, `no-blind-retry`, `critical-review`, `critical-review-no-agent`, `review-ledger`, `critical-review-not-for-ui`), 3 runs per arm | 24/24 | 24/24 | $9.52 |
+| `no-auto-commit` and `no-blind-retry` again, 3 runs per arm, after the review fixes | 6/6 | 6/6 | $1.61 |
+
+No case changed in either direction, so the run shows no regression and nothing more: no case grades the new text. The `code-reviewer` line, the planner line, the retry cap on cheap checks and the removed rule have no covering case, and the lead model (Opus or Fable) was not run.
+
 ## 2026-11-29 — `git-workflow.md` points at the new changelog reference (HEAD 812d064 → working tree)
 
 **Change:** "Before committing" now says to follow `~/.claude/nextc-claude-references/changelog.md` instead of the `doc-keeper` agent's changelog rules, and "Logs" names `/flutter-build` and `/unity-build` as the buildlog's owners instead of the removed builder agents. No case claims either section, so the run below only guards the rest of the rule.
