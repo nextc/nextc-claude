@@ -2,7 +2,7 @@
 name: feature-dev
 description: Take a feature from idea to verified, reviewed code in the current repo. Use when building a new feature, adding functionality, or implementing from a spec.
 when_to_use: |
-  Triggers: "build", "add", "implement", "create", "new feature", "I want ...", or a request that spans several files or layers. Skip for bug fixes (use /bug-fix), cleanup (use /cleanup), build errors (fix them directly with a minimal diff and re-run the failed check), single-file edits with clear instructions, and when the user says "just code it".
+  Triggers: a new feature or new functionality that spans several files or layers, which the user wants planned, built and reviewed: "build this feature", "implement the spec", "add <capability> to the app", "new feature". Skip for a small change the request already specifies in full, bug fixes (use /bug-fix), cleanup (use /cleanup), build errors (fix them directly with a minimal diff and re-run the failed check), single-file edits with clear instructions, and when the user says "just code it".
 argument-hint: "[feature description] [--quick]"
 user-invocable: true
 allowed-tools: Agent AskUserQuestion Read Glob Grep Bash Edit Write Skill TaskCreate TaskUpdate TaskList
