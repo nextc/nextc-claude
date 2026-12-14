@@ -7,7 +7,7 @@ When something fails or surprises you, read the evidence and find the cause befo
 1. **No blind retries.** Re-run a failed action only after you can say why it failed and what you changed.
 2. **Read the evidence before naming a cause.** Read the full relevant log, the exit code, the error and the live state, not just the last line. Until you have, say "I don't know yet, reading the logs" rather than "it's probably X".
 3. **Change one thing at a time,** the one the evidence points to, so you know what mattered.
-4. **After two diagnosed attempts fail, stop and report** what you found; repeated failure means the approach or framing is wrong.
+4. **After two diagnosed attempts at a costly or outward-facing action fail, stop and report** what you found: a build, an upload, a deploy, a run on a device, anything that costs money or reaches other people. A check that finishes in seconds (a test, an analyzer, a script) may be retried while each attempt follows a new diagnosis; when a fix you believed in changes nothing, the approach or framing is wrong, so stop and say so.
 
 ## Outward-facing actions
 

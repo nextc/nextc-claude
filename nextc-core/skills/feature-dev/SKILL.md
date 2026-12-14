@@ -66,7 +66,7 @@ If a step shows the plan was wrong, adjust the plan file and tell the user.
 3. Walk each acceptance criterion: verify by reading code where possible; list runtime-only criteria for the user.
 4. Walk the plan's Design against the code: every index, constraint and query shape it decides exists as written, and no query landed in a loop or without a limit. A decision the code dropped is fixed or reported, not left.
 5. Tests: if the project has tests covering code you changed, update those and run only them; otherwise write none (testing-policy).
-6. Two diagnosed attempts per failing check, then stop and surface it with what you found.
+6. A failing check gets a diagnosis before each retry (`stop-and-diagnose.md`). Surface it with what you found when you have no new diagnosis, and after two diagnosed attempts when the check is a build or a device run.
 
 ## 6. Review
 

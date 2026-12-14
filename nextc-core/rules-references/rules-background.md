@@ -12,6 +12,7 @@
 
 - A failing TestFlight upload was retried over and over, each time on a confidently stated cause ("the password", then "the team", then "the subagent environment"), without reading the full logs. When the logs were read, the uploads had been reaching Apple: a DNS drop in post-upload polling was the error, and several "failed" retries had shipped builds.
 - Store uploads started by an invoked build skill became pre-authorized on 2026-11-16 (the shipped settings already allow the lanes); diagnosis before retry and the "did it reach the store?" check stayed mandatory.
+- The two-attempt cap was narrowed to costly and outward-facing actions on 2026-12-14: the incident above is an upload, and on a check that finishes in seconds the cap stopped work that a new diagnosis could still move.
 
 ## git-workflow.md
 
