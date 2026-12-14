@@ -17,7 +17,7 @@
 ## git-workflow.md
 
 - An unrequested branch silently relocated the user's work: they came back expecting commits on `main` and found a branch they never asked for.
-- The background-session exception was added on 2026-12-14: such a session rejects every edit until it is in a worktree, so the rule as written could not be followed there, and work left uncommitted in that worktree is lost with the session.
+- The background-session exception was added on 2026-12-14: such a session rejects every edit until it is in a worktree, so the rule as written could not be followed there. Commits still wait for the user; the report says where the uncommitted work is, because the worktree can be removed with the session.
 
 ## agents.md
 
@@ -37,3 +37,4 @@
 ## verify-before-claim.md
 
 - A hook that scanned replies for red-flag phrases was removed as ineffective; the phrase list now lives in `verification-guide.md`.
+- Proof gate, first count (2026-12-14, the owner's machine, the 107 session transcripts changed since the gate was added on 2026-11-28): its Stop feedback fired 101 times in 1,809 turn ends (5.6%), in 41 of the 95 sessions that had a turn end. The turn ends include turns with no code edit and turns from before a session had the gate. Not counted: how many firings found a check that was really missing.

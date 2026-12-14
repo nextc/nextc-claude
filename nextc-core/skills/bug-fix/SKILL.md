@@ -50,7 +50,7 @@ Present: the observation, each hypothesis with its confidence and key evidence (
 
 1. State what changes and where. Make the minimal change for the root cause: no refactoring, no speculative defenses.
 2. Verify with the analyzer/typecheck and, if there is a reproduction path, confirm the symptom is gone. Builds, simulator/device runs, and test suites run only if the user asked; otherwise tag them unverified in the report. If the project has existing tests that cover the changed code, update and run only those.
-3. **Retry rule** (`stop-and-diagnose.md`): a failed verification gets a written diagnosis (what failed, why, what you change) before the next attempt. Stop and report to the user with the evidence when a fix you believed in changes nothing, and after two diagnosed attempts when the verification is a build or a device run. If each fix surfaces a new problem elsewhere, that signals the wrong architecture, not a bad hypothesis; raise it as a separate decision.
+3. **Retry rule** (`stop-and-diagnose.md`): a failed verification gets a written diagnosis (what failed, why, what you change) before the next attempt. Stop and report to the user with the evidence when you have no new diagnosis, and after two diagnosed attempts when the verification is a build or a device run. If each fix surfaces a new problem elsewhere, that signals the wrong architecture, not a bad hypothesis; raise it as a separate decision.
 
 ## 6. Review
 
@@ -69,7 +69,7 @@ Root cause: <one sentence, path:line>
 Fix: <file: change>
 Verification: <what ran and passed / what is unverified>
 Review: <result>
-Eliminated: <hypothesis: why>
+Eliminated: <alternative: what ruled it out>
 Remaining risk: <or none>
 ```
 

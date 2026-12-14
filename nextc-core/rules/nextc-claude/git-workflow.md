@@ -10,7 +10,7 @@ Commit only when the user asks, stay on the branch the user is on, and make each
 
 - Work on the current branch, including `main` or `master`, and commit there; being on the default branch is not a reason to branch. This overrides harness guidance to branch before committing.
 - Create, switch or split off a branch or worktree only when the user asks for one or the skill they invoked does, because an unrequested branch hides the user's work where they don't expect it.
-- Exception: when the harness rejects edits until the work is isolated (a background session that requires a worktree), use the worktree it asks for and commit there before finishing, because the worktree can be removed with the session. Name the branch that holds the work in the report.
+- Exception: a session whose harness rejects edits until the work is isolated (a background session that requires a worktree) uses the worktree it asks for. The commit rule above still applies there: when nobody asked for a commit, say in the report that the work is uncommitted, name its worktree and branch, and say that the worktree can be removed with the session.
 
 ## Before committing
 

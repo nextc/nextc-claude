@@ -68,7 +68,7 @@ Docs are long-lived claims that users act on, so every fact comes from a source 
 10. **Update `docs/glossary.md`** — When new domain-specific terms appear in code or specs:
     - Format: `**Term** — Definition`
     - Add new terms with placeholder definition: `**Term** — *(needs definition)*`
-    - Never delete or rewrite existing definitions (humans curate the final wording)
+    - Never delete or rewrite existing definitions (humans curate the final wording); flag an outdated one instead
 
 11. **Update `docs/api.md`** — Only if the project exposes its own API endpoints (REST, GraphQL, webhooks):
     - NOT for internal backend services (Supabase, Firebase, AWS SDK calls are not "your API")
