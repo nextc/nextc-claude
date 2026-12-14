@@ -4,7 +4,7 @@ Write immutable code, reuse proven solutions, settle what the request means befo
 
 ## Immutability
 
-Return new objects instead of mutating existing ones (`update(original, field, value)` returns a copy), because hidden side effects make bugs hard to trace and concurrency unsafe.
+Return new objects instead of mutating existing ones (`update(original, field, value)` returns a copy), because hidden side effects make bugs hard to trace and concurrency unsafe. In a hot path where allocation is the cost (a per-frame loop, a game's `Update`), mutate in place and keep the mutation local.
 
 ## Research and reuse
 

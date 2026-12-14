@@ -8,6 +8,8 @@ Before writing a comment, ask whether a better name, an extracted function or si
 
 Do not write comments that restate the code, describe well-named identifiers, explain framework boilerplate, mention the current task, PR, ticket or callers, narrate changes, or add section banners.
 
+Where a codebase already has its own comment conventions (docstrings on its public API, doc comments), follow them; this default applies where it has none.
+
 ## Required comment tags
 
 When code matches one of these cases, add a tagged comment directly above it, so a later reader (or a later session) does not "clean it up" and break it. Tag in capitals with a colon, explain why rather than what, one line when possible and two at most. Examples: `~/.claude/nextc-claude-references/comment-tags.md`.
