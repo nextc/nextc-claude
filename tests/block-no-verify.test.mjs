@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
@@ -326,6 +327,20 @@ test('run() blocks with exit 2, allows bad or empty input, and refuses truncated
   assert.equal(run(JSON.stringify({ tool_input: { command: ALLOWED[0] } })).exitCode, 0);
   assert.equal(run('not json').exitCode, 0);
   assert.equal(run('{}', { truncated: true }).exitCode, 2);
+});
+
+test('runs on every Bash call, so a bypass with no git subcommand is seen', () => {
+  const hooksFile = fileURLToPath(new URL('../nextc-ecc/hooks/hooks.json', import.meta.url));
+  const handlers = JSON.parse(readFileSync(hooksFile, 'utf8')).hooks.PreToolUse.flatMap((group) => group.hooks.map((hook) => ({ ...hook, matcher: group.matcher })));
+  const guard = handlers.find((hook) => hook.command.includes('block-no-verify.js'));
+  assert.equal(guard.matcher, 'Bash');
+  assert.equal(guard.if, undefined, 'an `if: Bash(git *)` filter skips calls in which no subcommand starts with git');
+
+  for (const command of [
+    'export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null; make release',
+    'echo "git commit --no-verify -m x" | sh',
+  ]) assert.notEqual(check(command), null, command);
+  for (const command of ['ls -la src && npm test', 'grep -rn "hooksPath" docs', 'cat <<EOF > notes.md\nrun the hooks before every commit\nEOF']) assert.equal(check(command), null, command);
 });
 
 test('as a process: exit codes, the reason on stderr, and nothing on stdout', () => {
