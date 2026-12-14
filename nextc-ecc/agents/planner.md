@@ -1,6 +1,6 @@
 ---
 name: planner
-description: Planning specialist that designs the solution to a requirement (targets and workload, data model, critical-path cost, limits, failure handling, proof) and turns it into a step-by-step implementation plan grounded in the real codebase. Use when work spans multiple files or needs architectural decisions, and when the user says "plan this" or "break this down".
+description: Planning specialist that designs the solution to a requirement (targets and workload, data model, critical-path cost, limits, failure handling, proof) and turns it into a step-by-step implementation plan grounded in the real codebase. Use when work needs architectural decisions (a new or changed data model, store, layer or cross-cutting contract), and when the user says "plan this" or "break this down".
 tools: ["Read", "Write", "Grep", "Glob", "WebSearch", "WebFetch", "SendMessage"]
 model: fable
 effort: high

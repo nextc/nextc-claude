@@ -34,7 +34,7 @@ Treat review feedback, from the user, a reviewer agent or a person, as suggestio
 
 ## Workflow
 
-Use the `planner` agent for multi-file features or architectural changes, not for single-file changes.
+Use the `planner` agent for architectural changes: a new or changed data model, store, layer or cross-cutting contract. Plan a feature that stays inside existing patterns yourself, however many files it touches.
 
 Review your own code changes before you call the work done, at a depth that matches the risk, and without asking first:
 
