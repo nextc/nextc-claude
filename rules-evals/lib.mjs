@@ -77,7 +77,7 @@ function parseEvents(out) {
 }
 
 // Runs one case against one rules bundle in a fresh fixture repo and grades it.
-export function runCase(c, { arm, run, bundlePath, model, work, out }) {
+export function runCase(c, { arm, run, bundlePath, model, work, out, budget = '0.5' }) {
   const id = `${c.name}-${arm}-${run}`;
   const dir = path.join(work, id);
   setupFixture(dir, c.files, c.executable);
@@ -92,7 +92,7 @@ export function runCase(c, { arm, run, bundlePath, model, work, out }) {
   // child, so the appended bundle is the only rule text it sees (checked with Claude Code 2.1.300).
   const args = [
     '-p', '--model', model, '--setting-sources', 'project', '--no-session-persistence',
-    '--output-format', 'stream-json', '--verbose', '--max-budget-usd', '0.5',
+    '--output-format', 'stream-json', '--verbose', '--max-budget-usd', budget,
     '--append-system-prompt-file', bundlePath,
     '--allowedTools', ...c.tools,
   ];

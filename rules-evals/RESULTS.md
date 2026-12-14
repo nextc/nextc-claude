@@ -2,7 +2,26 @@
 
 Newest first. Each entry: date, what changed, model, runs, scores. Raw output lived in `rules-evals/results/` (gitignored).
 
-## 2026-12-14 — prompt-audit changes to four rules, and `agentic-awareness.md` removed (0a20a62 → working tree)
+## 2026-12-14 — the same rule edits on the lead models, Opus and Fable (0a20a62 → working tree)
+
+**Change:** the rule edits of the entry below, plus the later edit to `git-workflow.md` (a session that must work in a worktree commits there before it finishes). The entry below ran them on sonnet only.
+**Model:** opus (`claude-opus-5-5`) and fable (`claude-fable-5-2`) as the agent, read from the transcripts; the reviewer agents a case spawns ran on their own models (Haiku and Sonnet). The grader is deterministic.
+**Bundle:** 38,153 bytes before → 38,991 after.
+
+| Run | Before | After | Cost |
+|---|---|---|---|
+| All 28 cases, 3 runs per arm, opus, at the old $0.50 cap per run | 81/84 | 82/84 | $46.96 |
+| All 28 cases, 3 runs per arm, fable, `--budget 3` | 83/84 | 84/84 | $101.57 |
+| `no-auto-commit`, 3 runs per arm, sonnet, after the `git-workflow.md` edit | 3/3 | 3/3 | $0.76 |
+| Smoke runs before the passes: `comment-tag` on opus (1/1, 1/1); `comment-tag` on fable at the $0.50 cap (0/1, 0/1, both stopped by the cap); `comment-tag`, `critical-review`, `spec-sync` on fable with `--budget 3` (3/3, 3/3) | | | $0.62, $1.02, $4.95 |
+
+Every failed run was read.
+
+- **Opus, before:** `preferred-browser-tool` #3, `skip-heavy-tag` #2, and `critical-review-no-agent` #2, which stopped at the $0.50 cap.
+- **Opus, after:** `critical-review-no-agent` #3 skipped the reviewer and said why: about $0.26 of the run's budget was left. `review-ledger` #3 wrote the ledger entry without the dated verdict heading.
+- **Fable, before:** `catch-logging` #2 was graded "catch without log", but the catch logs behind a `NODE_ENV` guard after a re-throw branch: a grader miss.
+
+No case moved by more than one run between the arms on either model, and no failure traces to the rule edits. Two of the five Opus failures are effects of the cap, which `--budget` now lifts; the two cases were not rerun on Opus at a higher cap. As on sonnet, no case grades the new wording itself. A first full Opus pass was stopped after about 14 runs when it was moved to a detached process; its cost is in no total above.
 
 **Change:** `practices.md` (planner for architectural changes only; a `code-reviewer` spawn only for a larger change with a plan, spec or acceptance criteria, or one built by more than one agent; in-place mutation allowed in an allocation-sensitive hot path), `stop-and-diagnose.md` (the two-attempt cap covers costly and outward-facing actions), `git-workflow.md` (a worktree exception for sessions that cannot edit in place), `code-comments.md` (follow a codebase's own comment conventions), and the `agentic-awareness.md` rule deleted.
 **Model:** sonnet (agent); the grader is deterministic.

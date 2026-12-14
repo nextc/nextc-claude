@@ -8,13 +8,16 @@ Measures whether a change to `rules/nextc-claude/` changed agent behavior. It co
 
 Running it uses model calls. On a Pro or Max plan they count against your usage limits. With an API key or a cloud provider they are billed per token. That makes it a heavy command under `rules/nextc-claude/heavy-commands.md`, so get a go-ahead first and state the run count. The dollar figures here and in the output are Claude Code's list-price estimates from token counts. On a subscription they are not a charge; read them as a measure of how much of your limit a run takes.
 
-One full pass is 28 cases × 3 runs × 2 arms = 168 runs. That's about $19 at list price, estimated from the 2026-11-17 cost of about $0.115 per run on sonnet. A one-run pass (`--runs 1`, 52 runs) cost $5.98 that day.
+One full pass is 28 cases × 3 runs × 2 arms = 168 runs. That's about $19 at list price, estimated from the 2026-11-17 cost of about $0.115 per run on sonnet. A one-run pass (`--runs 1`, 52 runs) cost $5.98 that day. On the lead models a full pass cost $46.96 on Opus (about $0.28 per run) and $101.57 on Fable (about $0.60 per run) on 2026-12-14.
 
 ```bash
 node rules-evals/run.mjs                                    # before = HEAD, after = working tree
 node rules-evals/run.mjs --before v1.6.12 --runs 5          # any git ref
 node rules-evals/run.mjs --cases spec-sync,comment-tag      # subset
+node rules-evals/run.mjs --model fable --budget 3           # another model, with a higher cap per run
 ```
+
+`--budget` is the spending cap of one run in dollars (default 0.5). A run that reaches it stops with `error_max_budget_usd` and is scored as failed, so raise it for a model whose runs cost more: a Fable run costs about $0.60.
 
 `lib.mjs` holds the runner that `run.mjs` and `tune.mjs` share. Raw output goes to `rules-evals/results/<timestamp>/` (gitignored): both bundles, every transcript, `results.json` and `summary.txt`. Copy the summary into `RESULTS.md`.
 
