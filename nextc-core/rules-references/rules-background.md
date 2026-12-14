@@ -17,6 +17,7 @@
 ## git-workflow.md
 
 - An unrequested branch silently relocated the user's work: they came back expecting commits on `main` and found a branch they never asked for.
+- The background-session exception was added on 2026-12-14: such a session rejects every edit until it is in a worktree, so the rule as written could not be followed there, and work left uncommitted in that worktree is lost with the session.
 
 ## agents.md
 
