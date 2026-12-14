@@ -24,7 +24,7 @@ Restate the facts: the symptom, the expectation, where and when it happens, what
 
 ## 2. Hypothesize
 
-Write three deliberately different hypotheses, not variations of one idea. Default lanes:
+Before changing code, name the root cause you suspect and the observation that separates it from the nearest alternative. When the evidence does not point to one cause, or the first hypothesis dies, widen to independent hypotheses, not variations of one idea. These lanes are prompts for that, not a quota:
 
 | Lane | Focus |
 |------|-------|
@@ -32,19 +32,19 @@ Write three deliberately different hypotheses, not variations of one idea. Defau
 | H2 data / config / environment | Data shape, missing field, config or permission mismatch |
 | H3 assumption / integration | Contract change, version mismatch, async or lifecycle ordering |
 
-For each: the one-sentence claim, the distinctive prediction it makes, and the observation that would kill it.
+For each hypothesis: the one-sentence claim, the distinctive prediction it makes, and the observation that would kill it.
 
 ## 3. Investigate
 
-For a small bug, test the hypotheses yourself in order of cheapest discriminating probe. When the code area is large or hypotheses are independent, spawn one Explore agent per lane in parallel (model haiku), each told to gather evidence FOR and AGAINST its hypothesis and return the strongest evidence, the critical unknown, and the cheapest discriminating probe, with `path:line` sources.
+For a small bug, test each hypothesis yourself, cheapest discriminating probe first. When the code area is large and there are several independent hypotheses, spawn one Explore agent per hypothesis in parallel (model haiku), each told to gather evidence FOR and AGAINST its hypothesis and return the strongest evidence, the critical unknown, and the cheapest discriminating probe, with `path:line` sources.
 
 Rank evidence: direct reproduction, then primary source (code at path:line, config, log), then multiple sources converging, then single-source inference; down-rank circumstantial resemblance and speculation.
 
 ## 4. Synthesize
 
-Rank hypotheses by evidence, not intuition. Merge lanes only when they share the same causal mechanism. Let the strongest non-leading hypothesis argue against the leader; the leader must answer with evidence.
+With one hypothesis, state the evidence that rules out its nearest alternative. With several, rank them by evidence, not intuition; merge two only when they share the same causal mechanism, and let the strongest non-leading one argue against the leader, which must answer with evidence.
 
-Present: observation, ranked table (hypothesis, confidence, key evidence with path:line), root cause, the critical unknown if any. If confidence is high and the fix is low-risk, proceed. Otherwise ask once: fix it / run the probe first / investigate further. With low confidence, recommend the probe over guessing.
+Present: the observation, each hypothesis with its confidence and key evidence (path:line), the root cause, and the critical unknown if any. If confidence is high and the fix is low-risk, proceed. Otherwise ask once: fix it / run the probe first / investigate further. With low confidence, recommend the probe over guessing.
 
 ## 5. Fix
 
@@ -75,7 +75,7 @@ Remaining risk: <or none>
 
 ## Gotchas
 
-- Do not jump to a fix before step 4; the obvious cause is often not the real one.
+- A fix needs a root cause backed by evidence, not the first plausible one.
 - Look for contradicting evidence, not only confirming evidence.
-- If all three hypotheses die, generate three new ones from a different angle; if the bug is environment-specific and unreproducible, ask the user for logs or device info; for external-service behavior, check its docs before asking.
+- If every hypothesis dies, generate new ones from a different angle; if the bug is environment-specific and unreproducible, ask the user for logs or device info; for external-service behavior, check its docs before asking.
 - Regression cases belong in `docs/qc/` (via doc-keeper) so the bug cannot re-enter unnoticed.
