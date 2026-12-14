@@ -1,5 +1,9 @@
 # Release Log
 
+## v1.11.8 (2026-12-14)
+
+**The git-hook guard is stricter and stops blocking read-only git commands; several rules and skills ask for less.** `nextc-ecc`: `block-no-verify` now runs on every Bash call and blocks the ways past it that it had let through (a `git config` change to `core.hooksPath`, the `GIT_CONFIG_*` variables, a bypass piped into a shell), while a history tool's read-only `git blame`, `git log` and `git config --get` with hooks switched off pass, and text that only mentions a bypass is not blocked. Expect a `BLOCKED:` message where a bypass used to slip through; the denial says what to ask the user to run. `nextc-core`: the `agentic-awareness.md` rule is removed (the installer deletes an unedited copy), `practices.md` no longer sends every multi-file change to `planner` and `code-reviewer`, the two-attempt cap in `stop-and-diagnose.md` applies to costly and outward-facing actions, and a background session that must work in a worktree commits there. Skills: `/feature-dev` no longer triggers on single common verbs, `/bug-fix` asks for a root cause with evidence, and 33 skills have shorter trigger lists. Update `nextc-ecc` and `nextc-core`; the other plugins change in version only, apart from shorter trigger lists.
+
 ## v1.11.7 (2026-12-04)
 
 **Two fixes to the agents and turn mods.** Every plugin command's output (`/nextc-crew`, `/nextc-ctx`, `/nextc-board`, `/nextc-replay`) no longer carries `+nextc-turn` in its label; `nextc-turn` now counts typed skills without hooking every command. The agents pane no longer says "No agents in this session yet." after agents ran and finished; it says how many ran. Update both if you installed them; the other mods are unchanged.
