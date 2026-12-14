@@ -39,7 +39,8 @@ Use the `planner` agent for architectural changes: a new or changed data model, 
 Review your own code changes before you call the work done, at a depth that matches the risk, and without asking first:
 
 - **Small and contained** (one file, no auth, payments, user data, concurrency or schema): re-read the diff yourself. No reviewer agent.
-- **Anything larger**: spawn `code-reviewer` on the diff and untracked files. Give it the diff and the acceptance criteria, not your reasoning.
+- **Larger, with something to check it against** (a plan, a spec or acceptance criteria) **or built by more than one agent**: spawn `code-reviewer` once on the finished change. Give it the diff, the untracked files and those criteria, not your reasoning.
+- **Larger, otherwise**: review the whole diff yourself.
 - **Critical logic, always, whatever the size** (auth, authorization, payments, user data, secrets, concurrency, schema or migrations): spawn `critical-reviewer` (Fable at `high`; Opus at `xhigh` when Fable is unavailable), in parallel with `code-reviewer` and with `security-reviewer` when auth, payments, secrets or user data are involved. If that agent type is not installed, run the same review with a general-purpose agent on that model rather than skipping it. Say in your report that it ran, on which model, and its verdict, and append the reviewer's ledger entry to `docs/qc/critical-reviews.md` (create it if missing).
 - Fix CRITICAL and HIGH findings after checking each against the code; push back on wrong ones (see "Receiving review feedback"). In your report say what was reviewed, what you fixed, and what you left with the reason.
 - One review pass per piece of work. Re-review only the parts a fix changed materially.
