@@ -249,7 +249,7 @@ No store keys are needed. Optionally you can give a path or env-var name for an 
 ```
 nextc-claude/                         (marketplace root)
 ├── .claude-plugin/marketplace.json   (lists 15 plugins)
-├── nextc-core/rules/nextc-claude/    (16 rules, installed by nextc-core at session start; about 35.8 KB always loaded; rules/ at the root links here)
+├── nextc-core/rules/nextc-claude/    (15 rules, installed by nextc-core at session start; about 36.5 KB always loaded; rules/ at the root links here)
 ├── nextc-core/rules-references/      (long-form rule references, installed to ~/.claude/nextc-claude-references; read on demand)
 ├── rules-evals/                      (before/after behavioral evals and automated rule tuning; costs model calls)
 ├── settings/user-settings.json       (default model and advisor, allow/ask/deny rules + auto mode exceptions, merged into ~/.claude/settings.json)
@@ -273,9 +273,9 @@ nextc-claude/                         (marketplace root)
 └── nextc-replay/                     (mod: 1 hooks module, /nextc-replay)
 ```
 
-### Rules (16, shared across all plugins)
+### Rules (15, shared across all plugins)
 
-**All projects:** agents, safety, practices, git-workflow, agentic-awareness, project-docs, testing-policy, code-comments, verify-before-claim, stop-and-diagnose, tool-preferences, ui-ux-design, latest-spec-wins, skill-authoring (loads only when editing skills and agents), engineering-bar (design before code: targets and workload, data model, critical-path cost, limits and failure, proof), heavy-commands
+**All projects:** agents, safety, practices, git-workflow, project-docs, testing-policy, code-comments, verify-before-claim, stop-and-diagnose, tool-preferences, ui-ux-design, latest-spec-wins, skill-authoring (loads only when editing skills and agents), engineering-bar (design before code: targets and workload, data model, critical-path cost, limits and failure, proof), heavy-commands
 
 ---
 

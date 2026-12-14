@@ -25,8 +25,9 @@
 - Plan-specific Fable caps and minimum Claude Code versions were removed on 2026-11-16 because they could not be confirmed in current docs; the durable rule (Fable only for listed leaders, Opus fallback) remains.
 - Teardown incident: see `agent-teams.md`.
 
-## agentic-awareness.md
+## agentic-awareness.md (removed 2026-12-14)
 
+- The rule told Claude to scan the skills list and invoke a matching skill first. The Skill tool carries that instruction itself, no eval case could cover the rule, and in one audited session it made Claude load a skill whose text was already in context. `install-rules.mjs` removes the installed copy unless the person edited it.
 - A per-reply block listing the skills, agents and rules used was required until 2026-11-16. It appeared in about 60% of replies and was removed; a UI mod shows the skills and agents used instead.
 
 ## practices.md

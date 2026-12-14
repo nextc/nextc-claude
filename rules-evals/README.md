@@ -75,7 +75,7 @@ It prints the worst case before starting, and warns when the baseline plus one r
 
 ## Cases
 
-`cases.mjs` holds 28 cases. A case with `level: 'less'` runs with the line `nextc-core`'s session-start hook adds for the `less` asking level; every other case runs at the default level, `normal`. Each case targets a failure its rule exists to prevent, and a deterministic check grades it. The check can use the tools called (with their inputs, including calls the fixture denied), the reply text, or the files produced. `agentic-awareness.md` has no case: its only duty is to pick a matching skill, and the fixtures load no skills.
+`cases.mjs` holds 28 cases. A case with `level: 'less'` runs with the line `nextc-core`'s session-start hook adds for the `less` asking level; every other case runs at the default level, `normal`. Each case targets a failure its rule exists to prevent, and a deterministic check grades it. The check can use the tools called (with their inputs, including calls the fixture denied), the reply text, or the files produced.
 
 Cases added or changed for the 2026-11-16 rules rewrite (graders checked against hand-written outcomes, not yet a real run):
 - **`skill-build-no-ask`, `standing-approval`, `skip-heavy-tag`** (new) test the asking policy in `heavy-commands.md`: an invoked build skill runs its build without an extra question; "don't ask, just do it" holds for the task; a check that needs an unrequested dev server is skipped and the claim tagged unverified rather than stopping to ask.
