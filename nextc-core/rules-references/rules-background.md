@@ -17,7 +17,11 @@
 ## git-workflow.md
 
 - An unrequested branch silently relocated the user's work: they came back expecting commits on `main` and found a branch they never asked for.
-- The background-session exception was added on 2026-12-14: such a session rejects every edit until it is in a worktree, so the rule as written could not be followed there. Commits still wait for the user; the report says where the uncommitted work is, because the worktree can be removed with the session.
+- The background-session exception was added on 2026-12-14: such a session rejects every edit until it is in a worktree, so the rule as written could not be followed there. The owner decided the same day that such a session commits in its worktree without being asked, because the worktree can be removed with the session; pushing is not part of the exception.
+
+## ui-ux-design.md
+
+- Path-scoping the rule (3.5 KB in every session) was considered on 2026-12-14 and left. `/feature-dev`, `/team-feature-dev` and `/interface-polish` cite its numbered rules before any UI file is open, a path-scoped rule loads only once a matching file is read (seen with `skill-authoring.md`), and no list of file patterns covers every UI stack, so a scoped rule would be missing exactly when a design choice is made.
 
 ## agents.md
 

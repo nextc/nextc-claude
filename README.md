@@ -249,7 +249,7 @@ No store keys are needed. Optionally you can give a path or env-var name for an 
 ```
 nextc-claude/                         (marketplace root)
 ├── .claude-plugin/marketplace.json   (lists 15 plugins)
-├── nextc-core/rules/nextc-claude/    (15 rules, installed by nextc-core at session start; about 36.6 KB always loaded; rules/ at the root links here)
+├── nextc-core/rules/nextc-claude/    (15 rules, installed by nextc-core at session start; about 36.7 KB always loaded; rules/ at the root links here)
 ├── nextc-core/rules-references/      (long-form rule references, installed to ~/.claude/nextc-claude-references; read on demand)
 ├── rules-evals/                      (before/after behavioral evals and automated rule tuning; costs model calls)
 ├── settings/user-settings.json       (default model and advisor, allow/ask/deny rules + auto mode exceptions, merged into ~/.claude/settings.json)
