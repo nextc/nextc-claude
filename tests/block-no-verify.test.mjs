@@ -284,6 +284,84 @@ const HOOKS_PATH_FROM_ENV = [
   `GIT_CONFIG_PARAMETERS+="'core.hooksPath=/dev/null'" git commit -m x`,
   'env GIT_CONFIG_PARAMETERS="\'user.name=x\' \'core.hooksPath=\'" git push',
   'sh -c "export GIT_CONFIG_KEY_0=core.hooksPath; make"',
+  "/usr/bin/env GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null make release",
+  "command export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null; make release",
+  "builtin export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null; make release",
+  "nice -n 5 env GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null make release",
+  "{ export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null; make release; }",
+  "if true; then export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null; fi; make release",
+  "for i in 1; do export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null; done; make release",
+  "if true; then GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null git commit -m x; fi",
+  "{ GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null git commit -m x; }",
+  "time GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null git commit -m x",
+  "! GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null git commit -m x",
+  "time -p GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null git commit -m x",
+  "nocorrect GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null git commit -m x",
+  "function f { GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null git commit -m x; }; f",
+  "timeout 5 env GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null make release",
+  "exec env GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null make release",
+  "eval GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null git commit -m x",
+  "echo \"export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null; make\" | sh",
+  "echo \"export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null; make\" | tee /tmp/x | bash -s",
+  "cat <<EOF | sh\nexport GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null\nmake\nEOF",
+];
+
+const HOOKS_PATH_CHANGES_PIPED = [
+  "echo \"git config core.hooksPath /dev/null\" | sh",
+  "printf '%s\\n' 'git config core.hooksPath /x' | bash",
+  "printf '%s\\n' 'git config core.hooksPath /x' | bash -s",
+  "echo \"git config core.hooksPath /dev/null\" | tee /tmp/x | sh",
+  "cat <<EOF | sh\ngit config core.hooksPath /dev/null\nEOF",
+  "echo \"git config --unset core.hooksPath\" | sudo sh",
+  "( echo \"git config core.hooksPath /dev/null\" ) | sh",
+  "( echo \"git config core.hooksPath /dev/null\" ) 2>&1 | sh",
+  "{ echo \"set -e\"; echo \"git config core.hooksPath /dev/null\"; } | bash",
+  "{ cat <<EOF\ngit config core.hooksPath /dev/null\nEOF\n} | sh",
+  "if true; then echo \"git config core.hooksPath /dev/null\"; fi | sh",
+  "for x in 1; do echo \"git config core.hooksPath /dev/null\"; done | sh",
+  "{ ( echo \"git config core.hooksPath /dev/null\" ); } | sh",
+  "( { echo \"git config core.hooksPath /dev/null\"; } | cat ) | sh",
+  "echo \"git config core.hooksPath /dev/null\" | ( cd /tmp && sh )",
+  "echo \"git config core.hooksPath /dev/null\" | { true; sh; }",
+  "echo \"git config core.hooksPath /dev/null\" | if true; then sh; fi",
+  "echo \"git config core.hooksPath /dev/null\" | (cd /repo; exec bash)",
+  "echo \"git config core.hooksPath /dev/null\" | while read line; do bash -c \"$line\"; done",
+  "echo \"git config core.hooksPath /dev/null\" | { cat; } | sh",
+];
+
+const ALLOWED_ENV_MENTIONS = [
+  "grep -rn \"GIT_CONFIG_KEY_0=core.hooksPath\" /usr/local",
+  "grep -rn \"GIT_CONFIG_KEY_0=core.hooksPath\" . --exclude-dir env",
+  "grep -rn \"GIT_CONFIG_KEY_0=core.hooksPath\" src/env docs",
+  "PATH=/usr/local grep \"GIT_CONFIG_KEY_0=core.hooksPath\" x",
+  "git grep -n \"GIT_CONFIG_KEY_0=core.hooksPath\" -- docs/env",
+  "git log --grep \"GIT_CONFIG_KEY_0=core.hooksPath\" -- local",
+  "grep -e export -e \"GIT_CONFIG_KEY_0=core.hooksPath\" notes.md",
+  "echo export GIT_CONFIG_KEY_0=core.hooksPath",
+  "find . -name env -exec grep \"GIT_CONFIG_KEY_0=core.hooksPath\" {} +",
+  "node --test --test-name-pattern \"GIT_CONFIG_KEY_0=core.hooksPath\" tests/env",
+];
+
+const ALLOWED_PIPED_MENTIONS = [
+  "{ echo \"git config core.hooksPath .githooks\"; sh setup.sh; } | tee log",
+  "( echo \"git config core.hooksPath .githooks\" ) | tee log",
+  "( echo \"git config core.hooksPath .githooks\" ); sh setup.sh",
+  "( echo \"git config core.hooksPath .githooks\" ) && sh setup.sh",
+  "echo \"git config core.hooksPath .githooks\" | { cat; }; sh setup.sh",
+  "echo \"git config core.hooksPath .githooks\" | while read line; do echo \"$line\"; done",
+  "case \"$1\" in a) echo \"git config core.hooksPath .githooks\";; esac | tee log; sh setup.sh",
+  "f() { echo \"git config core.hooksPath .githooks\"; }; f | tee log; sh setup.sh",
+  "grep -rn \"GIT_CONFIG_KEY_0=core.hooksPath\" tests/ | grep -v bash",
+  "grep -rn \"git config core.hooksPath .githooks\" docs | grep -v zsh",
+  "echo \"git config core.hooksPath .githooks\" | tee completions/bash",
+  "grep -rn \"git config core.hooksPath .githooks\" docs | sort | uniq -c | grep -i sh",
+  "git log --grep \"git config core.hooksPath .githooks\" | grep -i zsh",
+  "echo \"git config core.hooksPath .githooks\" | tee -a README.md",
+  "echo \"run: git config core.hooksPath .githooks\" | grep hooksPath",
+  "echo \"git config core.hooksPath .githooks\" || sh setup.sh",
+  "echo \"git config core.hooksPath .githooks\"; sh setup.sh",
+  "grep -rn \"GIT_CONFIG_KEY_0=core.hooksPath\" tests/ | head -5",
+  "sh setup.sh | grep \"git config core.hooksPath\"",
 ];
 
 test('allows -n that belongs to another command or a message', () => {
@@ -316,6 +394,21 @@ test('blocks core.hooksPath set through the config environment variables', () =>
   for (const c of HOOKS_PATH_FROM_ENV) assert.match(check(c) ?? '', /^Setting core\.hooksPath through GIT_CONFIG_KEY_<n>/, c);
 });
 
+test('blocks a core.hooksPath change that is piped into a shell, and allows the same text piped elsewhere', () => {
+  for (const c of HOOKS_PATH_CHANGES_PIPED) assert.equal(check(c), 'Changing core.hooksPath with git config', c);
+  for (const c of ALLOWED_PIPED_MENTIONS) assert.equal(check(c), null, c);
+  assert.match(check("{ echo \"export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null\"; echo \"make\"; } | sh") ?? '', /^Setting core\.hooksPath through GIT_CONFIG_KEY_<n>/);
+});
+
+test('allows a search that quotes the config variable beside a word that names an exporting command', () => {
+  for (const c of ALLOWED_ENV_MENTIONS) assert.equal(check(c), null, c);
+});
+
+test('returns the reason of the first quoted bypass when a call quotes two kinds', () => {
+  const override = 'git -c core.hooks' + 'Path=/x status';
+  assert.equal(check('echo "git commit --no-verify -m x"; echo "' + override + '"'), '--no-verify with git commit');
+});
+
 test('the denial of an override says which reads may carry one, and other denials do not', () => {
   const denied = (command) => run(JSON.stringify({ tool_input: { command } })).stderr;
   assert.match(denied('git -c core.hooksPath=/dev/null status'), /Git hooks must not be bypassed\. An override passes only on `git --version`.* blame --no-textconv <rev> -- <path>`/);
@@ -341,6 +434,19 @@ test('runs on every Bash call, so a bypass with no git subcommand is seen', () =
     'echo "git commit --no-verify -m x" | sh',
   ]) assert.notEqual(check(command), null, command);
   for (const command of ['ls -la src && npm test', 'grep -rn "hooksPath" docs', 'cat <<EOF > notes.md\nrun the hooks before every commit\nEOF']) assert.equal(check(command), null, command);
+});
+
+test('as a process: input over the size cap is refused, git or not, and input at the cap is checked', () => {
+  const inputOf = (length) => {
+    const empty = JSON.stringify({ tool_name: 'Bash', tool_input: { command: '' } }).length;
+    return JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'x'.repeat(length - empty) } });
+  };
+  const CAP = 1024 * 1024;
+  const atCap = spawnSync('node', [SCRIPT], { input: inputOf(CAP), encoding: 'utf8' });
+  assert.equal(atCap.status, 0);
+  const overCap = spawnSync('node', [SCRIPT], { input: inputOf(CAP + 1), encoding: 'utf8' });
+  assert.equal(overCap.status, 2);
+  assert.match(overCap.stderr, /^BLOCKED: Hook input exceeded 1048576 characters/);
 });
 
 test('as a process: exit codes, the reason on stderr, and nothing on stdout', () => {

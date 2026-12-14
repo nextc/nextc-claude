@@ -18,9 +18,13 @@
  *
  * Limits. It reads the text of one Bash command, so these are out of its sight:
  * a script file, an edit to a git config file, a git alias, a `git-<command>`
- * binary, a flag that arrives through a variable (`git commit $FLAGS`), and a
- * pager that an earlier command gave a terminal to (`exec >/dev/ptmx` with
- * pager.config set) on an allowed `git config` read.
+ * binary, a flag that arrives through a variable (`git commit $FLAGS`), text that
+ * reaches a shell by a route other than a quoted argument, a here-document or a
+ * pipe (`eval "$(echo ...)"`, a variable, `tee >(sh)`, `| source /dev/stdin`), a
+ * command split across separately quoted arguments that a pipe joins
+ * (`echo "git config core.hooksPath" /dev/null | sh`), a shell it does not name
+ * (`fish`, `$SHELL`), and a pager that an earlier command gave a terminal to
+ * (`exec >/dev/ptmx` with pager.config set) on an allowed `git config` read.
  *
  * Exit codes:
  *   0 = allow
@@ -66,6 +70,15 @@ const ENV_REASON = 'Setting core.hooksPath through GIT_CONFIG_KEY_<n> or GIT_CON
 const CONFIG_ENV = /^GIT_CONFIG_(KEY_\d+|PARAMETERS)\+?=/;
 const ASSIGNMENT = /^[A-Za-z_]\w*\+?=/;
 const ENV_COMMANDS = new Set(['export', 'env', 'declare', 'typeset', 'local', 'readonly', 'sudo']);
+// Shell keywords and wrappers that stand before a command without being it (`then export ...`, `time VAR=x git ...`).
+const COMMAND_PREFIXES = new Set(['{', '!', 'if', 'then', 'else', 'elif', 'do', 'while', 'until', 'time', 'command', 'builtin', 'exec', 'nice', 'nohup', 'nocorrect', 'noglob', 'coproc', 'timeout', 'xargs', 'eval']);
+// Keywords that open and close a compound command, which a pipe reads from or writes to as one stage.
+const GROUP_OPENERS = new Set(['{', 'if', 'for', 'while', 'until', 'case', 'select']);
+const GROUP_CLOSERS = new Set(['}', 'fi', 'done', 'esac']);
+// What a wrapper may carry before its command: an option, or the number an option takes (`nice -n 5`, `timeout 30s`).
+const WRAPPER_ARGUMENT = /^(-.*|\d+(\.\d+)?[smhd]?)$/;
+// Commands that run the command given in their arguments, so a shell among those arguments is a shell that runs.
+const SHELL_CARRIERS = new Set(['sudo', 'doas', 'env', 'xargs']);
 
 const HINTS = new Map([
   [HOOKS_PATH_REASON, HOOKS_PATH_HINT],
@@ -163,13 +176,19 @@ function substitutionsIn(text) {
 /**
  * Splits a shell string into simple commands. Each has its unquoted `words`, its `redirections`
  * (`2>/dev/null`, taken out of the words as the shell does), and `quoted`: the text of its quoted
- * strings and here-documents, which may itself be run (sh -c "...", eval "...", bash <<EOF).
+ * strings and here-documents, which may itself be run (sh -c "...", eval "...", bash <<EOF), and
+ * `pipes`, true when its output feeds the next command.
  * `substitutions` holds the text of every `$(...)`, backtick and `<(...)`, which the shell always runs.
+ * `groups` holds each `( ... )`, `{ ...; }` and `if`/`for`/`while`/`case` block as the commands from
+ * `start` up to `end`, with `piped` true when the block's output feeds the command at `end`.
  */
 function lex(src) {
   const commands = [];
   const substitutions = [];
   const heredocs = [];
+  const groups = [];
+  const open = [];
+  let closedParen = null;
   let cmd = { words: [], redirections: [], quoted: [] };
   let word = null;
   let quotedParts = 0;
@@ -188,10 +207,24 @@ function lex(src) {
     word = null;
     quotedParts = 0;
   };
-  const endCommand = () => {
+  const endCommand = (pipes = false) => {
     endWord();
     redirect = null;
-    if (cmd.words.length) commands.push(cmd);
+    cmd.pipes = pipes;
+    if (cmd.words.length) {
+      const at = commands.length;
+      commands.push(cmd);
+      for (let i = 0; GROUP_OPENERS.has(cmd.words[i]) || COMMAND_PREFIXES.has(cmd.words[i]); i++) {
+        if (GROUP_OPENERS.has(cmd.words[i])) open.push({ start: at, paren: false });
+      }
+      if (GROUP_CLOSERS.has(cmd.words[0]) && open.length && !open[open.length - 1].paren) {
+        groups.push({ start: open.pop().start, end: at + 1, piped: pipes });
+      }
+    } else if (closedParen) {
+      // In `( ... ) | next` the `|` ends a command with no words; it says where the group's output goes.
+      closedParen.piped = pipes;
+    }
+    closedParen = null;
     cmd = { words: [], redirections: [], quoted: [] };
   };
   // Hands each pending here-document to the command that reads it and returns the index of its last character.
@@ -259,8 +292,21 @@ function lex(src) {
     } else if (ch === '\n') {
       endCommand();
       if (heredocs.length) i = skipHeredocs(i);
-    } else if (/[;&|()]/.test(ch)) {
+    } else if (ch === '|' && next === '|') {
+      i++;
       endCommand();
+    } else if (ch === '(') {
+      endCommand();
+      open.push({ start: commands.length, paren: true });
+    } else if (ch === ')') {
+      endCommand();
+      // A `)` that ends a `case` pattern has no `(` of its own and closes nothing.
+      if (open.length && open[open.length - 1].paren) {
+        closedParen = { start: open.pop().start, end: commands.length, piped: false };
+        groups.push(closedParen);
+      }
+    } else if (/[;&|]/.test(ch)) {
+      endCommand(ch === '|');
     } else if (/\s/.test(ch)) {
       endWord();
     } else {
@@ -268,7 +314,7 @@ function lex(src) {
     }
   }
   endCommand();
-  return { commands, substitutions };
+  return { commands, substitutions, groups };
 }
 
 function isGit(word) {
@@ -392,11 +438,71 @@ function configChangesHooksPath(args) {
   return false;
 }
 
+/**
+ * The index of the word that is the command, past shell keywords, wrappers with their own arguments
+ * (`nice -n 5`, `time -p`), a `function name` header and leading assignments.
+ */
+function commandAt(words) {
+  let at = 0;
+  let afterPrefix = false;
+  while (at < words.length) {
+    const word = words[at];
+    if (word === 'function') at++;
+    else if (COMMAND_PREFIXES.has(word)) afterPrefix = true;
+    else if (!ASSIGNMENT.test(word) && !(afterPrefix && WRAPPER_ARGUMENT.test(word))) break;
+    at++;
+  }
+  return at;
+}
+
+function baseName(word) {
+  return word.replace(/^.*\//, '');
+}
+
+/** True when the command is a shell, or hands its arguments to one (`sudo -u x bash`, `xargs sh -c`). */
+function isShellStage(words) {
+  const at = commandAt(words);
+  const command = words[at] ?? '';
+  if (SHELL_RUNNERS.test(command)) return true;
+  return SHELL_CARRIERS.has(baseName(command)) && words.slice(at + 1).some((w) => SHELL_RUNNERS.test(w));
+}
+
+/**
+ * For each command, the index of the command that reads its output through a pipe, or -1.
+ * A command with no pipe of its own inside a piped group (`{ a; b; } | c`) feeds what the group feeds.
+ */
+function pipeTargets(commands, groups) {
+  const piped = groups.filter((g) => g.piped).sort((a, b) => a.start - b.start || b.end - a.end);
+  const enclosing = [];
+  let next = 0;
+  return commands.map((cmd, at) => {
+    while (enclosing.length && enclosing[enclosing.length - 1].end <= at) enclosing.pop();
+    for (; next < piped.length && piped[next].start <= at; next++) {
+      if (piped[next].end > at) enclosing.push(piped[next]);
+    }
+    if (cmd.pipes) return at + 1;
+    return enclosing.length ? enclosing[enclosing.length - 1].end : -1;
+  });
+}
+
+/** For each command, whether the pipeline stage that starts there is a shell: the command itself, or a group with a shell in it. */
+function shellStages(commands, groups) {
+  const shellsBefore = [0];
+  for (const cmd of commands) shellsBefore.push(shellsBefore[shellsBefore.length - 1] + (isShellStage(cmd.words) ? 1 : 0));
+  const stages = commands.map((_, at) => shellsBefore[at + 1] > shellsBefore[at]);
+  for (const group of groups) {
+    if (shellsBefore[group.end] > shellsBefore[group.start]) stages[group.start] = true;
+  }
+  return stages;
+}
+
 /** True when the command sets core.hooksPath through a variable git reads as config. */
 function setsHooksPathInEnv(words) {
-  let leading = 0;
-  while (leading < words.length && ASSIGNMENT.test(words[leading])) leading++;
-  const assigned = ENV_COMMANDS.has(words[leading]) ? words : words.slice(0, leading);
+  const at = commandAt(words);
+  // SECURITY: only the command word counts as the exporter (`/usr/bin/env`, `nice -n 5 env`); matching any word
+  // would block a search that has `env` or `export` among its arguments and only quotes the variable.
+  const exports = at < words.length && !words[at].includes('=') && ENV_COMMANDS.has(baseName(words[at]));
+  const assigned = exports ? words : words.slice(0, at);
   return assigned.some((w) => CONFIG_ENV.test(w) && /core\.hookspath/i.test(w));
 }
 
@@ -457,15 +563,25 @@ const MAX_DEPTH = 8;
  */
 function check(src, depth = 0, isCode = true) {
   if (depth > MAX_DEPTH) return null;
-  const { commands, substitutions } = lex(src);
+  const { commands, substitutions, groups } = lex(src);
   for (const cmd of commands) {
     const reason = checkCommand(cmd, isCode);
     if (reason) return reason;
   }
   // SECURITY: quoted text can be a command (sh -c, eval, "$(...)"), so it is checked too;
   // a commit message that quotes a `--no-verify` or override command is blocked as well.
-  for (const cmd of commands) {
-    const runsQuoted = isCode && cmd.words.some((w) => SHELL_RUNNERS.test(w));
+  // SECURITY: text an `echo` or `cat` pipes into a shell is run, so a shell at any later stage of the pipeline makes it
+  // code. A group counts as one stage on either side: `{ echo ...; } | sh` and `echo ... | { cd x; sh; }`.
+  const targets = pipeTargets(commands, groups);
+  const stageIsShell = shellStages(commands, groups);
+  const pipedIntoShell = new Array(commands.length).fill(false);
+  for (let at = commands.length - 1; at >= 0; at--) {
+    const to = targets[at];
+    pipedIntoShell[at] = to !== -1 && to < commands.length && (stageIsShell[to] || pipedIntoShell[to]);
+  }
+  for (let at = 0; at < commands.length; at++) {
+    const cmd = commands[at];
+    const runsQuoted = isCode && (cmd.words.some((w) => SHELL_RUNNERS.test(w)) || pipedIntoShell[at]);
     for (const text of cmd.quoted) {
       const reason = MENTIONS_GIT.test(text) ? check(text, depth + 1, runsQuoted) : null;
       if (reason) return reason;
@@ -494,7 +610,7 @@ function run(inputOrRaw, options = {}) {
   if (options.truncated) {
     return {
       exitCode: 2,
-      stderr: `BLOCKED: Hook input exceeded ${options.maxStdin || MAX_STDIN} bytes. Refusing to check a truncated command.`,
+      stderr: `BLOCKED: Hook input exceeded ${options.maxStdin || MAX_STDIN} characters, and a cut-off command cannot be checked. Write large content with the Write tool, or split the command.`,
     };
   }
 
